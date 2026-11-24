@@ -190,6 +190,8 @@ html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font-fam
 .lb .lv{flex:0 0 auto;text-align:right;font-family:var(--display);line-height:1.1}
 .lb .lv small{display:block;font-family:var(--body);font-size:11px;color:var(--gold)}
 .lbmsg{text-align:center;color:var(--mute);font-size:14px;padding:14px 0}
+.syCode{text-align:center;font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:2px;text-transform:uppercase}
+.synote{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 2px}
 .nameIn{font-family:var(--body);font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--gold);background:var(--slot);color:var(--ink);width:100%;box-sizing:border-box}
 
 /* Christmas theme */
@@ -1623,6 +1625,7 @@ function showMenu(first) {
       ${resume ? `<button class="btn" data-act="resume">เล่นต่อ</button><button class="btn ghost" data-act="restart">เริ่มด่าน ${level} ใหม่</button>`
                : `<button class="btn" data-act="play">เริ่มด่าน ${level}</button>`}
       <button class="btn ghost" data-act="lb">🏆 อันดับเพื่อน</button>
+      <button class="btn ghost" data-act="sync">☁️ ซิงก์เซฟ</button>
     </div>
     <div class="toggles">${togHtml('music', 'เพลง')}${togHtml('sfx', 'เสียงเอฟเฟกต์')}<button class="tog wide" data-theme="1" aria-pressed="${XMAS}">ธีมคริสต์มาส<span>${XMAS ? 'เปิด' : 'ปิด'}</span></button></div>
     ${save.unlocked > 1 ? `<div class="label">เลือกด่าน</div><div class="chips">${chipsHtml()}</div>` : ''}
@@ -1636,6 +1639,7 @@ function showResult(win, m0, z0, left) {
     save.stars[level] = Math.max(save.stars[level] || 0, stars);
     save.unlocked = Math.max(save.unlocked, level + 1); persist();
     lbSubmit().catch(() => {});
+    syNow().catch(() => {});
   }
   const short = z0 - m0 + 1;
   openModal(`
@@ -1733,9 +1737,180 @@ function lbSaveName() {
   if (!v) { $('#lbErr').textContent = 'ใส่ชื่อก่อนนะ'; return; }
   lbMe.name = v; lbSent = '';
   try { localStorage.setItem('mvz-lb', JSON.stringify(lbMe)); } catch (e) {}
+  if (syMe.code) { syMe.nameDirty = true; syStore(); syNow().catch(() => {}); }
   lbOpen();
 }
-function lbClose() { const h = lbBack; lbBack = ''; openModal(h || ''); if (!h) closeModal(); }
+function lbClose() {
+  const h = lbBack; lbBack = '';
+  if (h && syStale && h.includes('data-theme')) { syStale = false; showMenu(menuFirst); return; }
+  openModal(h || ''); if (!h) closeModal();
+}
+/* ---------- cloud save sync: same Firebase project, doc saves/{code} ---------- */
+// the secret 12-letter code is the only key: anyone with it can load/extend this save, nobody can list codes
+const SY_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // no 0/O/1/I so codes are easy to type
+let syMe = { code: '', at: 0, nameDirty: false };
+try { Object.assign(syMe, JSON.parse(localStorage.getItem('mvz-sync') || '{}')); } catch (e) {}
+if (!/^[2-9A-HJ-NP-Z]{12}$/.test(syMe.code)) syMe.code = '';
+let syBusy = null, syStale = false, syView = '';
+function syStore() { try { localStorage.setItem('mvz-sync', JSON.stringify(syMe)); } catch (e) {} }
+function syOnline() { return !!LB_PROJECT && (location.protocol === 'file:' || /\.(web\.app|firebaseapp\.com|github\.io)$/.test(location.hostname)); }
+function syFmt(c) { return c.replace(/(.{4})(?=.)/g, '$1-'); }
+function syNewCode() {
+  const a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256);
+  return [...a].map(b => SY_ABC[b % 32]).join('');
+}
+function lbStore() { try { localStorage.setItem('mvz-lb', JSON.stringify(lbMe)); } catch (e) {} }
+// keep the best of both saves: highest level reached, best stars per level, obstacle intros already seen
+function syMerge(r) {
+  let changed = false;
+  const u = Math.min(5001, Math.max(1, (r && r.unlocked) | 0));
+  if (u > save.unlocked) { save.unlocked = u; changed = true; }
+  const st = (r && r.stars) || {};
+  for (const k in st) { if (!/^\d{1,4}$/.test(k)) continue; const v = Math.min(3, st[k] | 0); if (v > (save.stars[k] || 0)) { save.stars[k] = v; changed = true; } }
+  const sn = (r && r.seen) || {};
+  for (const k in sn) if (sn[k] && !save.seen[k]) { save.seen[k] = 1; changed = true; }
+  if (changed) persist();
+  return changed;
+}
+async function syGet(code) {
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
+  try {
+    const r = await fetch(`${LB_URL()}/saves/${code}`, { signal: ac.signal });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('http ' + r.status);
+    const f = (await r.json()).fields || {};
+    let data = {}; try { data = JSON.parse((f.data || {}).stringValue || '{}') || {}; } catch (e) {}
+    return { data, lbId: (f.lbId || {}).stringValue || '', name: (f.name || {}).stringValue || '' };
+  } finally { clearTimeout(tm); }
+}
+async function syPut(code) {
+  const int = n => ({ integerValue: String(n) });
+  await lbFetch(`${LB_URL()}/saves/${code}`, { fields: {
+    data: { stringValue: JSON.stringify({ unlocked: save.unlocked, stars: save.stars, seen: save.seen }) },
+    unlocked: int(save.unlocked), lbId: { stringValue: lbMe.id }, name: { stringValue: lbMe.name },
+    updated: { timestampValue: new Date().toISOString() } } }, 'PATCH');
+  syMe.at = Date.now(); syMe.nameDirty = false; syStore();
+}
+// the save carries one leaderboard id + name, so every device shows up as the same player
+function syAdopt(r) {
+  if (!/^[a-z0-9]{20}$/.test(r.lbId)) return;
+  let ch = false;
+  if (r.lbId !== lbMe.id) { lbMe.id = r.lbId; ch = true; }
+  if (r.name && !syMe.nameDirty && r.name !== lbMe.name) { lbMe.name = r.name.slice(0, 16); ch = true; }
+  if (ch) { lbSent = ''; lbStore(); }
+}
+// newer progress arrived: jump the untouched board to the newest level and refresh menus
+function syRefresh(before) {
+  if (save.unlocked <= before) return;
+  const fresh = phase === 'play' && !busy && movesLeft === CFG.moves && level === before;
+  if (fresh) setupLevel(Math.max(1, save.unlocked));
+  if (modalOpen && card.querySelector('[data-theme]')) showMenu(menuFirst);
+  else if (lbBack) syStale = true;
+}
+// pull → merge → push, one at a time
+function syNow() {
+  if (!syMe.code || !syOnline()) return Promise.resolve(false);
+  if (syBusy) return syBusy;
+  syBusy = (async () => {
+    try {
+      const before = save.unlocked, r = await syGet(syMe.code);
+      let changed = false;
+      if (r) { changed = syMerge(r.data); syAdopt(r); }
+      await syPut(syMe.code);
+      if (changed || r) lbSubmit().catch(() => {});
+      syRefresh(before);
+      return true;
+    } finally { syBusy = null; }
+  })();
+  return syBusy;
+}
+async function syJoin(code) {
+  const r = await syGet(code);
+  if (!r) return false;
+  const before = save.unlocked;
+  // keep this device's leaderboard row if it is further along than the save we are joining
+  const localAhead = !!lbMe.name && save.unlocked > Math.max(1, (r.data.unlocked | 0));
+  syMerge(r.data);
+  syMe.code = code; syMe.nameDirty = localAhead; syStore();
+  if (!localAhead) syAdopt(r);
+  await syPut(code);
+  lbSubmit().catch(() => {});
+  syRefresh(before);
+  return true;
+}
+function syShow(body, btns) {
+  openModal(`<h2 style="color:var(--gold)">☁️ ซิงก์เซฟ</h2>${body}<div class="btns">${btns}</div>`);
+}
+function syProgress() { const st = lbStats(); return `ด่าน ${Math.max(1, save.unlocked)} ★ ${st.stars}`; }
+function syWhen(t) { try { return new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function syOpen(msg) {
+  if (!lbBack) lbBack = card.innerHTML;
+  syView = 'main';
+  if (!syOnline()) { syShow('<div class="lbmsg">ซิงก์เซฟใช้ได้ในแอป Android และเว็บของเกม</div>', '<button class="btn ghost" data-act="lbclose">กลับ</button>'); return; }
+  if (!syMe.code) {
+    syShow(`<p>เล่นต่อได้หลายเครื่อง ด่านกับดาวไม่หาย อันดับเพื่อนก็นับเป็นคนเดียวกัน</p>
+      <p class="synote">ยังไม่มีรหัส? กดสร้างที่เครื่องนี้ แล้วเอารหัสไปใส่ในเครื่องอื่น</p>
+      <div class="lbmsg" id="syMsg" style="padding:4px 0;min-height:18px">${msg || ''}</div>`,
+      `<button class="btn" data-act="synccreate">สร้างรหัสซิงก์</button><button class="btn ghost" data-act="syncenter">มีรหัสแล้ว ใส่รหัส</button><button class="btn ghost" data-act="lbclose">กลับ</button>`);
+    return;
+  }
+  syShow(`<p>ใส่รหัสนี้ในเครื่องอื่นเพื่อเล่นต่อ</p>
+    <input class="nameIn syCode" id="syCode" readonly value="${syFmt(syMe.code)}">
+    <p class="synote">เก็บรหัสไว้ให้ดี อย่าโพสต์ให้คนอื่นเห็น ใครมีรหัสจะเข้าเซฟนี้ได้</p>
+    <div class="lbmsg" id="syMsg" style="padding:4px 0;min-height:18px">${msg || (syMe.at ? `ซิงก์ล่าสุด ${syWhen(syMe.at)} · ${syProgress()}` : '')}</div>`,
+    `<button class="btn" data-act="synccopy">คัดลอกรหัส</button><button class="btn ghost" data-act="syncnow">ซิงก์ตอนนี้</button><button class="btn ghost" data-act="syncenter">ใช้รหัสอื่น</button><button class="btn ghost" data-act="lbclose">กลับ</button>`);
+}
+function syMsg(t) { const m = $('#syMsg'); if (m) m.textContent = t; }
+async function syCreate() {
+  syMsg('กำลังสร้างรหัส...');
+  const code = syNewCode(), old = syMe.code;
+  syMe.code = code; syMe.nameDirty = false;
+  try { await syPut(code); } catch (e) { syMe.code = old; syStore(); if (syView === 'main') syMsg('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้งนะ'); return; }
+  if (syView === 'main') syOpen(`สร้างรหัสแล้ว เซฟอยู่บนคลาวด์ · ${syProgress()}`);
+}
+function syEnter() {
+  syView = 'enter';
+  syShow(`<p>ใส่รหัสจากเครื่องที่เล่นไว้ (12 ตัว)</p>
+    <input class="nameIn syCode" id="syIn" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+    ${syMe.code ? '<p class="synote">เครื่องนี้จะเลิกใช้รหัสเดิม ด่านที่เล่นไว้ในเครื่องนี้ยังอยู่และจะรวมเข้าไปด้วย</p>' : '<p class="synote">ด่านที่เล่นไว้ในเครื่องนี้ไม่หาย จะรวมกับเซฟในรหัส โดยเก็บด่านและดาวที่ดีกว่าไว้</p>'}
+    <div class="lbmsg" id="syMsg" style="padding:4px 0;min-height:18px"></div>`,
+    `<button class="btn" data-act="syncjoin">ดึงเซฟ</button><button class="btn ghost" data-act="sync">ยกเลิก</button>`);
+  const i = $('#syIn'); i.focus();
+  i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); card.querySelector('[data-act=syncjoin]').click(); } });
+}
+async function syDoJoin() {
+  const code = String(($('#syIn') || {}).value || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (!/^[2-9A-HJ-NP-Z]{12}$/.test(code)) { syMsg('รหัสต้องมี 12 ตัว (ไม่มีเลข 0, 1 และตัว O, I)'); return; }
+  syMsg('กำลังดึงเซฟ...');
+  let ok;
+  try { ok = await syJoin(code); } catch (e) { if (syView === 'enter') syMsg('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้งนะ'); return; }
+  if (syView !== 'enter') return;
+  if (!ok) { syMsg('ไม่พบรหัสนี้ ลองเช็กอีกครั้งนะ'); return; }
+  syOpen(`ดึงเซฟแล้ว! ตอนนี้ถึง${syProgress()}`);
+}
+async function syDoNow() {
+  syMsg('กำลังซิงก์...');
+  try { await syNow(); } catch (e) { if (syView === 'main') syMsg('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้งนะ'); return; }
+  if (syView === 'main') syMsg(`ซิงก์แล้ว · ${syProgress()}`);
+}
+async function syCopy() {
+  const i = $('#syCode'); if (!i) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(i.value); ok = true; } catch (e) {}
+  if (!ok) { try { i.removeAttribute('readonly'); i.select(); i.setSelectionRange(0, 99); ok = document.execCommand('copy'); } catch (e) {} i.setAttribute('readonly', ''); }
+  syMsg(ok ? 'คัดลอกรหัสแล้ว' : 'กดค้างที่รหัสเพื่อคัดลอกเองนะ');
+}
+card.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'sync') syOpen(); else if (a === 'synccreate') syCreate(); else if (a === 'syncenter') syEnter();
+  else if (a === 'syncjoin') syDoJoin(); else if (a === 'syncnow') syDoNow(); else if (a === 'synccopy') syCopy();
+  else if (a === 'lbclose' || a === 'lb') syView = '';
+});
+// sync on launch and whenever the game comes back to the screen (at most once a minute)
+let syLastAuto = 0;
+function syAuto() { if (!syMe.code || Date.now() - syLastAuto < 60000) return; syLastAuto = Date.now(); syNow().catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syAuto(); });
 card.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const a = b.dataset.act;
@@ -1817,6 +1992,7 @@ function start(data) {
   if (data && data.phase === 'play' && data.grid) { setupLevel(data.level, data); }
   else { setupLevel(Math.max(1, save.unlocked)); showMenu(true); }
   window.claude?.hot?.snapshot?.(snapshot);
+  setTimeout(syAuto, 800);
 }
 window.addEventListener('resize', layout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
