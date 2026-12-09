@@ -184,6 +184,50 @@ html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font-fam
 .lvgrp[open] summary{margin-bottom:8px}
 body.retro .lvgrp summary{box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.22),0 0 0 2px #06061a;text-shadow:2px 2px 0 #06061a}
 body.retro .lvgrp summary::before{transition:none}
+/* 8.3: short menu — quick buttons row, one level page at a time */
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qb{font-family:var(--body);font-size:12px;font-weight:600;border:0;border-radius:12px;background:var(--slot);color:var(--ink);padding:8px 2px 7px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15;min-height:56px;justify-content:center}
+.qb i{font-style:normal;font-size:20px;line-height:1}
+.qb:focus-visible,.pgbtn:focus-visible,.pglbl:focus-visible,.gbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lvpick{display:flex;flex-direction:column;gap:8px}
+.pgbar{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:stretch}
+.pgbtn{border:0;border-radius:12px;background:var(--slot);color:var(--gold);font-family:var(--display);font-size:20px;min-height:44px;cursor:pointer}
+.pgbtn:disabled{opacity:.3;cursor:default}
+.pglbl{border:0;border-radius:12px;background:var(--slot);color:var(--ink);font-family:var(--display);font-size:16px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 6px;min-height:48px;white-space:nowrap;line-height:1.1}
+.pglbl b{font-weight:600;font-size:12px;color:var(--gold);letter-spacing:.5px}
+.pglbl small{font-family:var(--body);font-size:11px;color:var(--mute)}
+.gchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gbtn{border:0;border-radius:12px;background:var(--slot);color:var(--ink);font-family:var(--display);font-size:15px;padding:8px 2px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+.gbtn small{font-family:var(--body);font-size:11px;font-weight:600;color:var(--gold)}
+.gbtn.cur{outline:2px solid var(--pink)}
+.howto{display:flex;flex-direction:column;gap:14px}
+/* 8.4: stars still to collect, finished ranges, swipe, my stats */
+.chip{position:relative}
+.chip.miss::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+.gbtn.done{background:linear-gradient(#ffe08a,#f2b93c);color:#2a1a05}
+.gbtn.done small{color:#5a3a00}
+.gbtn{position:relative}
+.gbtn.miss::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+.lvpick{touch-action:pan-y}
+.lvpick .chips.slide-l{animation:slideL .18s ease-out}.lvpick .chips.slide-r{animation:slideR .18s ease-out}
+@keyframes slideL{from{opacity:.2;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:.2;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.pkhint{font-size:11px;color:var(--mute);text-align:center;margin-top:-2px}
+.pkhint i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pink);margin:0 3px 1px 0;vertical-align:middle}
+.mystat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:-4px}
+.mystat span{font-family:var(--display);font-size:14px;padding:4px 12px;border-radius:999px;background:var(--slot);color:var(--ink)}
+.mystat b{color:var(--gold);font-weight:600}
+body.retro .mystat span{box-shadow:0 0 0 2px #06061a;border-radius:0;font-size:13px}
+body.retro .gbtn.done{background:linear-gradient(#ffe08a,#e0a020);text-shadow:none}
+@media (prefers-reduced-motion:reduce){.lvpick .chips{animation:none!important}}
+/* retro wordmark: keep clear of the close button (it sat under the X on phones) */
+body.retro .logo{container-type:inline-size;width:100%}
+@supports (font-size:1cqi){body.retro .card .logo h1.word{font-size:min(30px,calc((100cqi - 76px) / 9.4))}}
+body.retro .qb,body.retro .pgbtn,body.retro .pglbl,body.retro .gbtn{box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.22),0 0 0 2px #06061a}
+body.retro .pglbl,body.retro .pgbtn{text-shadow:2px 2px 0 #06061a}
 .chip{font-family:var(--display);border:0;border-radius:12px;background:var(--slot);color:var(--ink);padding:8px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:17px}
 .chip small{font-size:10px;color:var(--gold);letter-spacing:1px;min-height:12px}
 .chip.cur{outline:2px solid var(--pink)}
@@ -351,7 +395,7 @@ body.retro .tile.ice::after{box-shadow:none}
 (() => {
 'use strict';
 // 8.0: keep a short log of errors on this device (menu → รายงานปัญหา) and never leave the game stuck after one
-const VER = '8.2', ERRLOG = 'mvz-errlog';
+const VER = '8.4', ERRLOG = 'mvz-errlog';
 let lastErr = '', lastErrAt = 0;
 function errList() { try { return JSON.parse(localStorage.getItem(ERRLOG) || '[]') || []; } catch (e) { return []; } }
 function logErr(msg, where) {
@@ -2192,24 +2236,83 @@ async function battle() {
 
 /* ---------- modals ---------- */
 const card = $('#card');
-function openModal(html) { card.innerHTML = html; $('#overlay').classList.add('open'); modalOpen = true; clearHint(); const b = card.querySelector('.btn'); if (b) b.focus({ preventScroll: true }); }
+function openModal(html) { card.innerHTML = html; card.scrollTop = 0; $('#overlay').classList.add('open'); modalOpen = true; clearHint(); const b = card.querySelector('.btn'); if (b) b.focus({ preventScroll: true }); }
 function closeModal() { $('#overlay').classList.remove('open'); modalOpen = false; if (phase === 'play') scheduleHint(); }
 function starStr(n) { return n ? '★'.repeat(n) : ''; }
-// level picker in folders of 20; only the folder with the current level starts open
+// level picker: one page of 20 levels at a time (‹ › to flip), tap the page label to jump to any page
 const LV_GROUP = 20;
+let lvPage = 0, lvJump = false, lvSlide = '';
+function lvPages() { return Math.ceil(Math.max(save.unlocked, 1) / LV_GROUP); }
+function lvPageOf(lv) { return Math.floor((lv - 1) / LV_GROUP); }
+function pageMiss(pg) { let n = 0; for (let i = pg * LV_GROUP + 1; i <= (pg + 1) * LV_GROUP && i < save.unlocked; i++) if ((save.stars[i] || 0) < 3) n++; return n; }
+function pageStars(pg) { let st = 0; for (let i = pg * LV_GROUP + 1; i <= (pg + 1) * LV_GROUP; i++) st += save.stars[i] || 0; return st; }
 function chipsHtml() {
-  const max = Math.max(save.unlocked, 1); let h = '';
-  for (let g = 1; g <= max; g += LV_GROUP) {
-    const end = Math.min(g + LV_GROUP - 1, max), full = g + LV_GROUP - 1;
-    let st = 0, chips = '';
-    for (let i = g; i <= end; i++) {
-      st += save.stars[i] || 0;
-      chips += `<button class="chip${i === level ? ' cur' : ''}" data-lv="${i}">${i}<small>${starStr(save.stars[i] || 0)}</small></button>`;
+  const max = Math.max(save.unlocked, 1), np = lvPages();
+  lvPage = Math.max(0, Math.min(lvPage, np - 1));
+  if (lvJump) {
+    let g = '';
+    for (let pg = 0; pg < np; pg++) {
+      const a = pg * LV_GROUP + 1, b = Math.min(a + LV_GROUP - 1, max);
+      const st = pageStars(pg), cap = (b - a + 1) * 3, done = b - a + 1 === LV_GROUP && st >= cap && b < save.unlocked;
+      const miss = !done && pageMiss(pg) > 0;
+      g += `<button class="gbtn${pg === lvPageOf(level) ? ' cur' : ''}${done ? ' done' : ''}${miss ? ' miss' : ''}" data-pg="${pg}" aria-label="ด่าน ${a} ถึง ${b} ${st} ดาว${done ? ' ครบแล้ว' : ''}">${done ? '👑 ' : ''}${a}–${b}<small>★ ${st}/${cap}</small></button>`;
     }
-    const open = level >= g && level <= full;
-    h += `<details class="lvgrp" name="lvgrp"${open ? ' open' : ''}><summary><span>ด่าน ${g}–${full}</span><b>★ ${st}/${LV_GROUP * 3}</b></summary><div class="chips">${chips}</div></details>`;
+    return `<div class="pgbar"><span></span><button class="pglbl" data-pgjump="0" aria-expanded="true"><span>เลือกช่วงด่าน</span><b>▴ ปิด</b></button><span></span></div><div class="gchips">${g}</div>
+      <div class="pkhint">👑 ครบ 3 ดาวทุกด่าน · <i></i>ยังมีด่านที่ดาวไม่ครบ</div>`;
   }
-  return h;
+  const a = lvPage * LV_GROUP + 1, end = Math.min(a + LV_GROUP - 1, max);
+  let chips = '';
+  for (let i = a; i <= end; i++) { const n = save.stars[i] || 0, miss = i < save.unlocked && n < 3;
+    chips += `<button class="chip${i === level ? ' cur' : ''}${miss ? ' miss' : ''}" data-lv="${i}" aria-label="ด่าน ${i} ${n} ดาว">${i}<small>${starStr(n)}</small></button>`; }
+  return `<div class="pgbar">
+      <button class="pgbtn" data-pgstep="-1" aria-label="ช่วงก่อนหน้า"${lvPage ? '' : ' disabled'}>‹</button>
+      <button class="pglbl" data-pgjump="1" aria-expanded="false" aria-label="ด่าน ${a} ถึง ${a + LV_GROUP - 1} แตะเพื่อเลือกช่วงอื่น"><span>ด่าน ${a}–${a + LV_GROUP - 1}</span><b>★ ${pageStars(lvPage)}/${LV_GROUP * 3}${np > 2 ? ' · เลือกช่วง ▾' : ''}</b></button>
+      <button class="pgbtn" data-pgstep="1" aria-label="ช่วงถัดไป"${lvPage < np - 1 ? '' : ' disabled'}>›</button>
+    </div><div class="chips${lvSlide ? ' slide-' + lvSlide : ''}">${chips}</div>${np > 1 ? '<div class="pkhint">ปัดซ้าย–ขวาเพื่อเปลี่ยนช่วง · <i></i>ดาวยังไม่ครบ</div>' : ''}`;
+}
+function redrawPicker(focusSel, slide) {
+  const box = card.querySelector('.lvpick'); if (!box) return;
+  lvSlide = slide || ''; box.innerHTML = chipsHtml(); lvSlide = '';
+  const f = focusSel && box.querySelector(focusSel); if (f && !f.disabled) f.focus({ preventScroll: true });
+}
+// swipe left/right on the level page to flip ranges; a swipe never counts as tapping a level
+let swX = 0, swY = 0, swOn = false, swAt = 0;
+card.addEventListener('pointerdown', e => {
+  swOn = !!(e.target.closest('.lvpick') && !lvJump && e.isPrimary); swX = e.clientX; swY = e.clientY;
+});
+card.addEventListener('pointerup', e => {
+  if (!swOn) return; swOn = false;
+  const dx = e.clientX - swX, dy = e.clientY - swY;
+  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const step = dx < 0 ? 1 : -1, np = lvPages();
+  swAt = Date.now();
+  if (lvPage + step < 0 || lvPage + step >= np) return;
+  SND.click(); lvPage += step; redrawPicker(null, step > 0 ? 'l' : 'r');
+});
+card.addEventListener('pointercancel', () => { swOn = false; });
+card.addEventListener('click', e => { if (Date.now() - swAt < 350 && e.target.closest('.lvpick')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+// total stars + friend rank (rank cached from the last time the leaderboard loaded)
+const LBRANK = 'mvz-lbrank';
+function rankGet() { try { return JSON.parse(localStorage.getItem(LBRANK) || 'null'); } catch (e) { return null; } }
+function rankPut(rows) {
+  const me = lbStats().score; let rank = 0, prev = -1, mine = 0;
+  rows.forEach((r, i) => { const sc = r.level * 100000 + r.stars; if (sc !== prev) { rank = i + 1; prev = sc; } if (r.id === lbMe.id) mine = rank; });
+  if (!mine) mine = rows.filter(r => r.level * 100000 + r.stars > me).length + 1;
+  const n = rows.some(r => r.id === lbMe.id) ? rows.length : rows.length + 1;
+  try { localStorage.setItem(LBRANK, JSON.stringify({ rank: mine, n, t: Date.now() })); } catch (e) {}
+}
+function myStatHtml() {
+  let st = 0; for (const k in save.stars) st += Math.min(3, save.stars[k] | 0);
+  const r = lbMe.name ? rankGet() : null;
+  return `<span>★ <b>${st}</b> ดาว</span>${r && r.rank ? `<span>🏆 อันดับ <b>${r.rank}</b>${r.n > 1 ? ` จาก ${r.n}` : ''}</span>` : ''}`;
+}
+let rankFetching = 0;
+function rankRefresh() {
+  if (!LB_PROJECT || !lbMe.name || !lbReachable() || Date.now() - rankFetching < 300000) return;
+  const c = rankGet(); if (c && Date.now() - c.t < 300000) return;
+  rankFetching = Date.now();
+  (async () => { try { await lbSubmit(); } catch (e) {} const rows = await lbTop(); rankPut(rows);
+    const el = card.querySelector('.mystat'); if (el) el.innerHTML = myStatHtml(); })().catch(() => {});
 }
 function togHtml(kind, label) {
   const on = SND.get(kind);
@@ -2252,8 +2355,14 @@ function themesHtml(picker) {
   return `<div class="themes" data-theme="1"${picker ? ' data-picker="1"' : ''}>${['xmas', 'retro', 'normal'].map(th =>
     `<button class="thm" data-th="${th}" aria-pressed="${th === THEME}"><i class="sw sw-${th}" aria-hidden="true"></i><span>${THEME_NAME[th]}</span></button>`).join('')}</div>`;
 }
-function showThemes() {
-  openModal(`<h2>เลือกธีม</h2>${themesHtml(true)}<p class="thnote">เปลี่ยนได้ทันที ความคืบหน้าในด่านไม่หาย</p><button class="btn" data-act="themedone">เสร็จ</button><button class="xbtn" data-act="themedone" aria-label="ปิด">✕</button>`);
+let themesFromMenu = false;
+function showThemes(fromMenu) {
+  if (fromMenu !== undefined) themesFromMenu = !!fromMenu;
+  openModal(`<h2>เลือกธีม</h2>${themesHtml(true)}<p class="thnote">เปลี่ยนได้ทันที ความคืบหน้าในด่านไม่หาย</p><button class="btn" data-act="themedone">${themesFromMenu ? 'กลับเมนู' : 'เสร็จ'}</button><button class="xbtn" data-act="themedone" aria-label="ปิด">✕</button>`);
+}
+function showHowto() {
+  openModal(`<h2>วิธีเล่น</h2><div class="howto">${rulesHtml()}</div>
+    <button class="btn" data-act="howback">กลับเมนู</button><button class="xbtn" data-act="howback" aria-label="ปิด">✕</button>`);
 }
 function repText() {
   const L = errList(), d = t => { try { return new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
@@ -2282,23 +2391,28 @@ async function repAct(a) {
 }
 function showMenu(first) {
   menuFirst = first;
-  const resume = !first && phase === 'play';
+  const resume = !first && phase === 'play', newbie = save.unlocked <= 1;
+  lvPage = lvPageOf(level); lvJump = false;
   openModal(`
     ${logoHtml()}
-    <div class="icons">${ICONS.map(s => `<img src="${s}" alt="">`).join('')}</div>
-    ${rulesHtml()}
+    ${newbie ? '' : `<div class="mystat">${myStatHtml()}</div>`}
+    ${newbie ? `<div class="icons">${ICONS.map(s => `<img src="${s}" alt="">`).join('')}</div>${rulesHtml()}` : ''}
     <div class="btns">
       ${resume ? `<button class="btn" data-act="resume">เล่นต่อ</button><button class="btn ghost" data-act="restart">เริ่มด่าน ${level} ใหม่</button>`
                : `<button class="btn" data-act="play">เริ่มด่าน ${level}</button>`}
-      <button class="btn ghost" data-act="lb">🏆 อันดับเพื่อน</button>
-      <button class="btn ghost" data-act="sync">☁️ ซิงก์เซฟ</button>
     </div>
+    <div class="quick">
+      ${newbie ? '' : '<button class="qb" data-act="howto"><i aria-hidden="true">❓</i>วิธีเล่น</button>'}
+      <button class="qb" data-act="lb"><i aria-hidden="true">🏆</i>อันดับ</button>
+      <button class="qb" data-act="sync"><i aria-hidden="true">☁️</i>ซิงก์เซฟ</button>
+      <button class="qb" data-act="themes"><i aria-hidden="true">🎨</i>ธีม</button>
+    </div>
+    ${save.unlocked > 1 ? `<div class="label">เลือกด่าน</div><div class="lvpick">${chipsHtml()}</div>` : ''}
     <div class="toggles">${togHtml('music', 'เพลง')}${togHtml('sfx', 'เสียงเอฟเฟกต์')}</div>
-    <div class="label">ธีม</div>${themesHtml()}
-    ${save.unlocked > 1 ? `<div class="label">เลือกด่าน</div><div class="lvgrps">${chipsHtml()}</div>` : ''}
     <div class="foot"><span>เวอร์ชัน ${VER}</span><button class="linkbtn" data-act="report">รายงานปัญหา${errList().length ? ` (${errList().length})` : ''}</button></div>
     <button class="xbtn" data-act="close" aria-label="ปิดเมนู">✕</button>
   `);
+  if (!newbie) rankRefresh();
 }
 function showResult(win, m0, z0, left) {
   let stars = 0;
@@ -2370,7 +2484,7 @@ let lbBack = '';
 function lbOpen() {
   if (!lbBack) lbBack = card.innerHTML;
   // the claude.ai page can't reach outside servers, so the table only works in the Android app, Firebase Hosting and GitHub Pages
-  if (!(location.protocol === 'file:' || /\.(web\.app|firebaseapp\.com|github\.io)$/.test(location.hostname))) { lbShow('<div class="lbmsg">ตารางอันดับเพื่อนเล่นได้ในแอป Android ของเกม</div>'); return; }
+  if (!lbReachable()) { lbShow('<div class="lbmsg">ตารางอันดับเพื่อนเล่นได้ในแอป Android ของเกม</div>'); return; }
   if (!LB_PROJECT) { lbShow('<div class="lbmsg">ยังไม่ได้เชื่อมตารางอันดับออนไลน์</div>'); return; }
   if (!lbMe.name) { lbAskName(); return; }
   lbShow('<div class="lbmsg">กำลังโหลด...</div>');
@@ -2378,6 +2492,7 @@ function lbOpen() {
     try { await lbSubmit(); } catch (e) {}
     let rows;
     try { rows = await lbTop(); } catch (e) { if (lbBack) lbShow('<div class="lbmsg">ต่อเน็ตไม่ได้ ลองใหม่อีกครั้งนะ</div>', true); return; }
+    rankPut(rows);
     if (!lbBack) return; // closed while loading
     const st = lbStats(); let rank = 0, prev = -1;
     let h = rows.map((r, i) => { const sc = r.level * 100000 + r.stars; if (sc !== prev) { rank = i + 1; prev = sc; }
@@ -2387,6 +2502,7 @@ function lbOpen() {
     lbShow(rows.length || st.level ? `<ol class="lb">${h}</ol>` : '<div class="lbmsg">ยังไม่มีใครในตาราง ผ่านสักด่านแล้วมาดูใหม่นะ</div>', true);
   })();
 }
+function lbReachable() { return location.protocol === 'file:' || /\.(web\.app|firebaseapp\.com|github\.io)$/.test(location.hostname); }
 function lbShow(body, canRename) {
   openModal(`<h2 style="color:var(--gold)">🏆 อันดับเพื่อน</h2>
     <p style="font-size:13px;color:var(--mute)">เรียงตามด่านสูงสุดที่ผ่าน ถ้าเท่ากันดูดาวรวม</p>${body}
@@ -2594,7 +2710,13 @@ card.addEventListener('click', e => {
     sndIcon(); SND.click(); return;
   }
   if (b.dataset.th) { if (b.dataset.th !== THEME) setTheme(b.dataset.th); SND.click(); if (card.querySelector('[data-picker]')) showThemes(); else showMenu(menuFirst); return; }
-  if (b.dataset.act === 'themedone') { SND.click(); closeModal(); return; }
+  if (b.dataset.act === 'themedone') { SND.click(); if (themesFromMenu) { themesFromMenu = false; showMenu(menuFirst); } else closeModal(); return; }
+  if (b.dataset.pgstep) { SND.click(); lvPage += +b.dataset.pgstep; redrawPicker(`[data-pgstep="${b.dataset.pgstep}"]`); return; }
+  if (b.dataset.pgjump) { SND.click(); lvJump = b.dataset.pgjump === '1'; redrawPicker(lvJump ? '.gbtn.cur, .gbtn' : '.pglbl'); return; }
+  if (b.dataset.pg) { SND.click(); lvPage = +b.dataset.pg; lvJump = false; redrawPicker('.chip.cur, .chip'); return; }
+  if (b.dataset.act === 'howto') { SND.click(); showHowto(); card.scrollTop = 0; return; }
+  if (b.dataset.act === 'howback') { SND.click(); showMenu(menuFirst); return; }
+  if (b.dataset.act === 'themes') { SND.click(); showThemes(true); return; }
   SND.click();
   if (b.dataset.act && b.dataset.act.startsWith('rep')) { SND.click(); repAct(b.dataset.act); return; }
   const act = b.dataset.act === 'close' ? (menuFirst ? 'play' : 'resume') : b.dataset.act, lv = b.dataset.lv;
@@ -2606,7 +2728,7 @@ card.addEventListener('click', e => {
   else if (act === 'obok') { if (CFG.ob) { save.seen[CFG.ob.type] = 1; persist(); } closeModal(); }
 });
 $('#menuBtn').addEventListener('click', () => { if (!busy && phase !== 'battle') { SND.click(); showMenu(false); } });
-$('#themeBtn').addEventListener('click', () => { if (!busy && phase !== 'battle') { SND.unlock(); SND.click(); showThemes(); } });
+$('#themeBtn').addEventListener('click', () => { if (!busy && phase !== 'battle') { SND.unlock(); SND.click(); showThemes(false); } });
 function sndIcon() {
   const on = SND.get('music') || SND.get('sfx'), b = $('#sndBtn');
   b.textContent = on ? '🔊' : '🔇'; b.setAttribute('aria-label', on ? 'ปิดเสียง' : 'เปิดเสียง');
