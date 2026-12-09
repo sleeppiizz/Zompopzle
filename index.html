@@ -95,7 +95,7 @@ html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font-fam
   background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
   background-size:var(--s) var(--s)}
 .tile{position:absolute;left:0;top:0;width:var(--s);height:var(--s);background-repeat:no-repeat;background-position:50% 50%;background-size:94%;
-  transition-property:transform;transition-duration:.18s;transition-timing-function:cubic-bezier(.45,.05,.55,1.2);will-change:transform}
+  transition-property:transform;transition-duration:.18s;transition-timing-function:cubic-bezier(.45,.05,.55,1.2)}
 .tile.sel{background-size:104%;filter:brightness(1.18) drop-shadow(0 0 5px rgba(255,255,255,.8))}
 .tile.pop{animation:pop .26s ease-in forwards}
 @keyframes pop{0%{background-size:110%;opacity:1}100%{background-size:0%;opacity:0}}
@@ -106,7 +106,7 @@ html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font-fam
 .flyer{position:fixed;left:0;top:0;pointer-events:none;z-index:20}
 #tiles.nope{animation:nope .25s}
 .tile.special{animation:glow 1.4s ease-in-out infinite}
-@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22) drop-shadow(0 0 6px rgba(255,240,180,.8))}}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.28)}}
 .tile.rainbow{animation:glow .9s ease-in-out infinite}
 .tile.special.pop{animation:pop .26s ease-in forwards}
 .tile.special.hint{animation:wig .9s ease-in-out infinite}
@@ -122,7 +122,7 @@ html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font-fam
   font-family:var(--display);font-weight:600;font-size:calc(var(--s) * .27);line-height:1;color:#e9ffd2;background:#3d6b2a;border:2px solid #1E1733;
   box-shadow:0 0 0 2px #b7e07f;pointer-events:none}
 .tile.timer.danger::after{background:#e8434f;color:#fff;box-shadow:0 0 0 2px #ffb3b9;animation:pulse .6s ease-in-out infinite}
-@keyframes tick{0%,100%{filter:drop-shadow(0 0 0 rgba(160,220,100,0))}50%{filter:drop-shadow(0 0 6px rgba(160,220,100,.9))}}
+@keyframes tick{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes pulse{50%{transform:scale(1.15)}}
 .tile.blocked{animation:nope .25s}
 .tile.timer.pop,.tile.ice.pop{animation:pop .26s ease-in forwards}
@@ -138,8 +138,8 @@ html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font-fam
 @keyframes beamH{0%{transform:scale(0,.6);opacity:1}55%{transform:scale(1,1);opacity:1}100%{transform:scale(1,.1);opacity:0}}
 @keyframes beamV{0%{transform:scale(.6,0);opacity:1}55%{transform:scale(1,1);opacity:1}100%{transform:scale(.1,1);opacity:0}}
 .fx.bomb{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0 20%,rgba(255,210,90,.75) 45%,rgba(255,138,165,0) 70%);animation:boom .55s ease-out forwards}
-.fx.rainbow{border-radius:50%;background:conic-gradient(#ff8aa5,#ffd25a,#5ad8ae,#6db6ff,#b58cff,#ff8aa5);mix-blend-mode:screen;animation:boom .7s ease-out forwards}
-.fx.all{inset:0;background:conic-gradient(from 90deg,#ff8aa5,#ffd25a,#5ad8ae,#6db6ff,#b58cff,#ff8aa5);mix-blend-mode:screen;animation:flash .8s ease-out forwards}
+.fx.rainbow{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0 18%,rgba(255,210,120,.55) 40%,rgba(181,140,255,.35) 58%,rgba(109,182,255,0) 72%);animation:boom .7s ease-out forwards}
+.fx.all{inset:0;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,214,120,.5) 45%,rgba(181,140,255,.25) 75%,rgba(109,182,255,0));animation:flash .8s ease-out forwards}
 @keyframes boom{0%{transform:scale(.15);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
 #board.shake{animation:shake .35s}
@@ -367,6 +367,7 @@ window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message
   logErr(e.error && e.error.stack || e.message, (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno); });
 window.addEventListener('unhandledrejection', e => { const r = e.reason; logErr(r && (r.stack || r.message) || r, 'promise'); });
 const COLS = 7, ROWS = 7, KINDS = 5, CAP = 140;
+const FLY_MAX = 16; // monsters flying off the board at the same time (big combos used to start ~50 at once)
 const VCAP = 50; // most monsters / zombies drawn on the field at once (more just crowd into a blob and slow the phone)
 const STONE = 6; // gravestone obstacle tile (not a colour, never matches)
 const MCOL  = ['#ff8aa5', '#6db6ff', '#5ad8ae', '#ffd25a', '#b58cff'];
@@ -1606,8 +1607,8 @@ const sctx = snowC.getContext('2d');
 let flakes = [], SW = 0, SH = 0, sdpr = 1;
 function newFlake(any) { return { x: Math.random() * SW, y: any ? Math.random() * SH : -6, r: .8 + Math.random() * 2.2, vy: .25 + Math.random() * .55, ph: Math.random() * 6, a: .3 + Math.random() * .45 }; }
 function sizeSnow() {
-  sdpr = Math.min(2, window.devicePixelRatio || 1); SW = window.innerWidth; SH = window.innerHeight;
-  snowC.width = SW * sdpr; snowC.height = SH * sdpr;
+  sdpr = 1; SW = window.innerWidth; SH = window.innerHeight;
+  snowC.width = XMAS ? SW : 1; snowC.height = XMAS ? SH : 1;
   flakes = []; for (let i = 0; i < 55; i++) flakes.push(newFlake(true));
 }
 function drawSnow(t) {
@@ -1731,7 +1732,7 @@ function watchSpeed(now) {
 function resizeField() {
   const r = fc.getBoundingClientRect(); dpr = RETRO ? RPX : Math.min(fieldCap, window.devicePixelRatio || 1);
   W = Math.max(100, r.width); H = Math.max(80, r.height);
-  fc.width = W * dpr; fc.height = H * dpr; spr.width = fc.width; spr.height = fc.height; SCACHE.clear(); paintBg();
+  fc.width = W * dpr; fc.height = H * dpr; spr.width = RETRO ? fc.width : 1; spr.height = RETRO ? fc.height : 1; SCACHE.clear(); paintBg();
   sizeSnow();
 }
 function monPos(k) { return { k, x: .05 + Math.random() * .4, y: .58 + Math.random() * .32, ph: Math.random() * 6, born: performance.now(), jump: 0 }; }
@@ -2093,7 +2094,7 @@ async function resolveBoard(seed, groups, preFx) {
 }
 function flyMonster(fromRect, k, delay) {
   const e = monPos(k);
-  if (reduce || pendingFly >= CAP) { if (mons.length < VCAP) addMonEntity(e); return; }
+  if (reduce || pendingFly >= FLY_MAX) { if (mons.length < VCAP) addMonEntity(e); return; }
   const fr = fc.getBoundingClientRect();
   const img = document.createElement('img'); img.src = ICONS[k]; img.className = 'flyer'; img.alt = '';
   img.style.width = fromRect.width + 'px'; img.style.height = fromRect.height + 'px';
@@ -2675,18 +2676,38 @@ function loadRun() {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
 window.addEventListener('pagehide', saveRun);
-window.zpSave = saveRun; // the Android app calls this when it goes to the background
+window.zpSave = () => { saveRun(); leaveClean(); }; // the Android app calls this when it goes to the background
 // Android Back button (the app calls this): close the open window, or open the menu; never quits mid-level
 window.zpBack = () => {
-  if (modalOpen) {
-    const x = card.querySelector('.xbtn, [data-act=repback], [data-act=lbclose], [data-act=obok], [data-act=themedone], [data-act=resume]');
-    if (x) x.click();
-    return true;
-  }
-  if (phase === 'play' && !busy) $('#menuBtn').click();
+  try {
+    if (modalOpen) {
+      const x = card.querySelector('.xbtn, [data-act=repback], [data-act=lbclose], [data-act=obok], [data-act=themedone], [data-act=resume]');
+      if (x) x.click();
+    } else if (phase === 'play' && !busy) $('#menuBtn').click();
+  } catch (e) { logErr(e && e.message, 'zpBack'); }
   return true;
 };
+// crash breadcrumbs: a heartbeat every 2 s; leaving the app normally marks it clean.
+// If the game was cut off mid-play (app crash, WebView killed) the next start writes it into "รายงานปัญหา".
+const HBKEY = 'mvz-hb';
+function heartbeat(clean) {
+  try { localStorage.setItem(HBKEY, JSON.stringify({ t: Date.now(), lv: level, ph: phase, th: THEME, fc: fieldCap, ml: movesLeft, z: zombies, clean: !!clean })); } catch (e) {}
+}
+function checkLastExit() {
+  try {
+    if (location.hash === '#rg') { logErr('WebView ของแอปล่ม แอปโหลดเกมใหม่ให้เอง', 'android'); history.replaceState(null, '', location.pathname); }
+    const hb = JSON.parse(localStorage.getItem(HBKEY) || 'null');
+    if (hb && !hb.clean && hb.ph !== 'menu') {
+      const when = new Date(hb.t).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      logErr(`เกมปิดกะทันหันตอน ${when} ด่าน ${hb.lv} (${hb.ph}, ธีม ${hb.th}, ความละเอียด ${hb.fc}, เหลือ ${hb.ml} ตา, ซอมบี้ ${hb.z})`, 'last-exit');
+    }
+  } catch (e) {}
+}
+const leaveClean = () => heartbeat(true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) leaveClean(); else heartbeat(false); });
+window.addEventListener('pagehide', leaveClean);
 function start(data) {
+  checkLastExit(); heartbeat(false); setInterval(() => { if (!document.hidden) heartbeat(false); }, 2000);
   layout();
   runFrames();
   const run = !(data && data.phase === 'play' && data.grid) && loadRun();
