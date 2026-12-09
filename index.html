@@ -204,6 +204,8 @@ body.retro .lvgrp summary::before{transition:none}
 .gbtn small{font-family:var(--body);font-size:11px;font-weight:600;color:var(--gold)}
 .gbtn.cur{outline:2px solid var(--pink)}
 .howto{display:flex;flex-direction:column;gap:14px}
+.btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btnrow .btn{font-size:16px;padding:12px 8px}
 /* 8.4: stars still to collect, finished ranges, swipe, my stats */
 .chip{position:relative}
 .chip.miss::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
@@ -395,7 +397,7 @@ body.retro .tile.ice::after{box-shadow:none}
 (() => {
 'use strict';
 // 8.0: keep a short log of errors on this device (menu → รายงานปัญหา) and never leave the game stuck after one
-const VER = '8.4', ERRLOG = 'mvz-errlog';
+const VER = '8.5', ERRLOG = 'mvz-errlog';
 let lastErr = '', lastErrAt = 0;
 function errList() { try { return JSON.parse(localStorage.getItem(ERRLOG) || '[]') || []; } catch (e) { return []; } }
 function logErr(msg, where) {
@@ -2414,6 +2416,20 @@ function showMenu(first) {
   `);
   if (!newbie) rankRefresh();
 }
+// after a win: on the newest level go on as usual; when replaying old levels for stars,
+// jump to the next cleared level that still lacks stars (or back to the newest level when none is left)
+function nextMissing(from) {
+  const top = save.unlocked - 1;
+  for (let i = from + 1; i <= top; i++) if ((save.stars[i] || 0) < 3) return i;
+  for (let i = 1; i < from; i++) if ((save.stars[i] || 0) < 3) return i;
+  return 0;
+}
+function winNextBtn() {
+  if (level + 1 >= save.unlocked) return `<button class="btn" data-act="next">ด่านต่อไป</button>`;
+  const m = nextMissing(level);
+  return m ? `<button class="btn" data-lv="${m}">ไปด่าน ${m} · ดาวยังไม่ครบ</button>`
+           : `<button class="btn" data-lv="${save.unlocked}">เล่นด่านล่าสุด · ${save.unlocked}</button>`;
+}
 function showResult(win, m0, z0, left) {
   let stars = 0;
   if (win) {
@@ -2431,7 +2447,8 @@ function showResult(win, m0, z0, left) {
     <div class="score"><div><b style="color:#ffd1e6">${m0}</b><small>มอนสเตอร์</small></div><div><b style="color:#cfe0b4">${z0}</b><small>ซอมบี้</small></div></div>
     <p>${win ? `เหลือมอนสเตอร์รอด ${left} ตัว${stars < 3 ? ' (3 ดาว ต้องมีมอนสเตอร์ 1.1 เท่าของซอมบี้)' : ''}` : `ขาดอีก ${short} ตัว ลองสร้างไอเทมพิเศษแล้วสลับเข้าหากันดูนะ`}</p>
     <div class="btns">
-      ${win ? `<button class="btn" data-act="next">ด่านต่อไป</button><button class="btn ghost" data-act="restart">เล่นด่านนี้อีกครั้ง</button><button class="btn ghost" data-act="lb">🏆 อันดับเพื่อน</button>`
+      ${win ? `${winNextBtn()}<button class="btn ghost" data-act="restart">เล่นด่านนี้อีกครั้ง</button>
+              <div class="btnrow"><button class="btn ghost" data-act="menu">เลือกด่าน</button><button class="btn ghost" data-act="lb">🏆 อันดับ</button></div>`
             : `<button class="btn" data-act="restart">ลองอีกครั้ง</button><button class="btn ghost" data-act="menu">เลือกด่าน</button>`}
     </div>
   `);
