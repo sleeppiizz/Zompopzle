@@ -586,6 +586,37 @@ body.retro .amDress{background:#ffd23c;border:0;box-shadow:inset -4px -4px 0 rgb
 body.retro .amDress img{image-rendering:pixelated}
 /* 9.4: weapons */
 .witem small{font-size:10.5px;color:var(--gold);font-weight:600}
+/* 9.6: rarity, collection book, outfit sets */
+.witem{position:relative}
+.witem.r1{box-shadow:inset 0 0 0 2px #5ab0ff}
+.witem.r2{box-shadow:inset 0 0 0 2px #ffc83a,0 0 10px rgba(255,200,58,.45);background:linear-gradient(180deg,rgba(255,200,58,.2),var(--slot) 70%)}
+.witem.lock.r1,.witem.lock.r2{opacity:.6}
+.witem .rt{position:absolute;top:3px;right:4px;font-size:9.5px;font-weight:600;line-height:1;padding:2px 4px;border-radius:6px;color:#06203a;background:#5ab0ff}
+.witem.r2 .rt{background:#ffc83a;color:#3a2200}
+.rtag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin:2px 0 4px;background:#5ab0ff;color:#06203a}
+.rtag.r2{background:linear-gradient(90deg,#ffe08a,#ffc83a,#ffe08a);color:#3a2200;box-shadow:0 0 12px rgba(255,200,58,.7)}
+.rwd.r2{box-shadow:inset 0 0 0 2px #ffc83a,0 0 18px rgba(255,200,58,.5)}
+.rwd.r1{box-shadow:inset 0 0 0 2px #5ab0ff}
+.bkhead{display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px 0 8px}
+.bkhead b{font-family:var(--display);font-weight:600;font-size:22px;color:var(--gold)}
+.bkhead small{color:var(--mute);font-size:12.5px}
+.bkbar{width:100%;height:10px;border-radius:999px;background:var(--slot);overflow:hidden}
+.bkbar i{display:block;height:100%;background:linear-gradient(90deg,#7dff9a,#ffc83a)}
+.setc{background:var(--slot);border-radius:14px;padding:8px 10px;margin:0 0 8px;text-align:left}
+.setc.on{box-shadow:inset 0 0 0 2px #7dff9a}
+.setc .st{display:flex;align-items:center;gap:6px;font-weight:600}
+.setc .st em{font-style:normal;font-size:20px}
+.setc .st small{margin-left:auto;font-size:11.5px;color:var(--mute);font-weight:600}
+.setc.on .st small{color:#7dff9a}
+.setc .pcs{display:flex;gap:6px;margin:6px 0}
+.setc .pcs span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--mute);text-align:center;line-height:1.2}
+.setc .pcs img{width:46px;height:46px}
+.setc .pcs b{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:22px;color:var(--mute);opacity:.5}
+.setc .bn{font-size:12.5px;color:var(--gold)}
+.setc .btn{min-height:36px;font-size:14px;margin:6px 0 0;width:100%}
+.dtabs{grid-template-columns:repeat(4,minmax(0,1fr))}.dtabs button{flex-direction:column;gap:0;line-height:1.15;padding:3px 2px;font-size:13px}.dtabs button small{white-space:nowrap}
+body.retro .witem .rt,body.retro .rtag,body.retro .setc,body.retro .bkbar{border-radius:0}
+@media (max-width:340px){.dtabs button{font-size:12px}}
 .wstat{text-align:center;font-size:14px;margin-top:-6px!important}
 .wstat b{font-family:var(--display);color:var(--gold);font-size:18px}
 .dtabs button{font-size:13px;padding:0 2px}
@@ -631,7 +662,7 @@ body.retro .amDress img{image-rendering:pixelated}
 (() => {
 'use strict';
 // 8.0: keep a short log of errors on this device (menu → รายงานปัญหา) and never leave the game stuck after one
-const VER = '9.5.1', ERRLOG = 'mvz-errlog';
+const VER = '9.6', ERRLOG = 'mvz-errlog';
 let lastErr = '', lastErrAt = 0;
 function errList() { try { return JSON.parse(localStorage.getItem(ERRLOG) || '[]') || []; } catch (e) { return []; } }
 function logErr(msg, where) {
@@ -1197,6 +1228,8 @@ function drawMonF(ctx, e, r, P, acc) {
   const k = e.L || e.k, q = acc === undefined ? (e.L ? curAcc() : null) : acc, body = !(e.mlost && e.mlost.has('mbody'));
   ACC_HAT = !!(q && q.hat);
   ctx.save(); ctx.translate(P.cx, P.cy); ctx.rotate(P.rot);
+  if (q && body && q.aura) accAura(ctx, r, P, q.aura, 'b');
+  if (q && body && q.back) accBack(ctx, r, P, q.back);
   for (const n of MPIECES) {
     if (q && body && n === 'tail' && q.neck === 'cape') accCape(ctx, r, P);
     if (q && body && n === 'armL') accFront(ctx, r, k, P, q);
@@ -1205,6 +1238,7 @@ function drawMonF(ctx, e, r, P, acc) {
     mPart(ctx, n, r, k, P);
   }
   if (q && q.wpn && body && !(e.mlost && e.mlost.has('armR'))) accWeapon(ctx, r, P, q.wpn, MDK2[lk(k).col]);
+  if (q && body && q.aura) accAura(ctx, r, P, q.aura, 'f');
   ctx.restore(); ACC_HAT = false;
 }
 // order (ms after the hit) in which a monster falls apart
@@ -3412,6 +3446,7 @@ function ensureAdv() {
   if (!Array.isArray(a.items)) a.items = [];
   if (!o(a.eq)) a.eq = { hat: '', eye: '', neck: '' };
   if (typeof a.eq.wpn !== 'string') a.eq.wpn = '';
+  for (const k of ['hat', 'eye', 'neck', 'back', 'aura', 'wpn']) if (typeof a.eq[k] !== 'string' || (a.eq[k] && !(ACC_BY[a.eq[k]] && ACC_BY[a.eq[k]].s === k && a.items.includes(a.eq[k])))) a.eq[k] = '';
   if (!a.items.includes('wood')) { a.items.push('wood'); if (!a.eq.wpn) a.eq.wpn = 'wood'; } // everyone starts with a wooden sword
   if (typeof a.potGot !== 'number') a.potGot = 2; // 9.5: everyone starts with 2 potions
   a.potGot = Math.max(0, Math.min(100000, a.potGot | 0)); a.potUsed = Math.max(0, Math.min(a.potGot, a.potUsed | 0));
@@ -3433,28 +3468,48 @@ function advAddXP(x) {
 
 /* accessories: 5 hats, 5 glasses, 5 neck pieces; zombies drop them */
 const ACC_ITEMS = [
-  { id: 'wiz', s: 'hat', n: 'หมวกพ่อมด' }, { id: 'knight', s: 'hat', n: 'หมวกอัศวิน' }, { id: 'pirate', s: 'hat', n: 'หมวกโจรสลัด' },
-  { id: 'viking', s: 'hat', n: 'หมวกไวกิ้ง' }, { id: 'bow', s: 'hat', n: 'โบว์ชมพู' },
-  { id: 'shades', s: 'eye', n: 'แว่นกันแดด' }, { id: 'round', s: 'eye', n: 'แว่นกลม' }, { id: 'heart', s: 'eye', n: 'แว่นหัวใจ' },
-  { id: 'star', s: 'eye', n: 'แว่นดาว' }, { id: 'patch', s: 'eye', n: 'ผ้าปิดตา' },
-  { id: 'scarf', s: 'neck', n: 'ผ้าพันคอแดง' }, { id: 'stripe', s: 'neck', n: 'ผ้าพันคอลายทาง' }, { id: 'bowtie', s: 'neck', n: 'หูกระต่าย' },
-  { id: 'medal', s: 'neck', n: 'เหรียญทอง' }, { id: 'cape', s: 'neck', n: 'ผ้าคลุมฮีโร่' },
+  { id: 'wiz', s: 'hat', n: 'หมวกพ่อมด', r: 1 }, { id: 'knight', s: 'hat', n: 'หมวกอัศวิน', r: 1 }, { id: 'pirate', s: 'hat', n: 'หมวกโจรสลัด', r: 0 },
+  { id: 'viking', s: 'hat', n: 'หมวกไวกิ้ง', r: 1 }, { id: 'bow', s: 'hat', n: 'โบว์ชมพู', r: 0 },
+  { id: 'shades', s: 'eye', n: 'แว่นกันแดด', r: 0 }, { id: 'round', s: 'eye', n: 'แว่นกลม', r: 0 }, { id: 'heart', s: 'eye', n: 'แว่นหัวใจ', r: 0 },
+  { id: 'star', s: 'eye', n: 'แว่นดาว', r: 1 }, { id: 'patch', s: 'eye', n: 'ผ้าปิดตา', r: 0 },
+  { id: 'scarf', s: 'neck', n: 'ผ้าพันคอแดง', r: 0 }, { id: 'stripe', s: 'neck', n: 'ผ้าพันคอลายทาง', r: 0 }, { id: 'bowtie', s: 'neck', n: 'หูกระต่าย', r: 0 },
+  { id: 'medal', s: 'neck', n: 'เหรียญทอง', r: 1 }, { id: 'cape', s: 'neck', n: 'ผ้าคลุมฮีโร่', r: 2 },
+  // 9.6: wings & things on the back, auras around the body
+  { id: 'bat', s: 'back', n: 'ปีกค้างคาว', r: 0 }, { id: 'fly', s: 'back', n: 'ปีกผีเสื้อ', r: 0 }, { id: 'angel', s: 'back', n: 'ปีกนางฟ้า', r: 1 },
+  { id: 'jet', s: 'back', n: 'เจ็ตแพ็ก', r: 1 }, { id: 'dragon', s: 'back', n: 'ปีกมังกร', r: 2 },
+  { id: 'sparkle', s: 'aura', n: 'ออร่าดาววิบวับ', r: 0 }, { id: 'luv', s: 'aura', n: 'ออร่าหัวใจ', r: 0 }, { id: 'fire', s: 'aura', n: 'ออร่าไฟลุก', r: 1 },
+  { id: 'frost', s: 'aura', n: 'ออร่าน้ำแข็ง', r: 1 }, { id: 'gold', s: 'aura', n: 'ออร่าทองคำ', r: 2 },
   // weapons, held in the right hand; b = extra damage
-  { id: 'wood', s: 'wpn', n: 'ดาบไม้', b: 0 }, { id: 'pan', s: 'wpn', n: 'กระทะ', b: .05 }, { id: 'sword', s: 'wpn', n: 'ดาบอัศวิน', b: .1 },
-  { id: 'axe', s: 'wpn', n: 'ขวานไวกิ้ง', b: .15 }, { id: 'hammer', s: 'wpn', n: 'ค้อนยักษ์', b: .2 }, { id: 'wand', s: 'wpn', n: 'ไม้กายสิทธิ์', b: .25 },
+  { id: 'wood', s: 'wpn', n: 'ดาบไม้', b: 0, r: 0 }, { id: 'pan', s: 'wpn', n: 'กระทะ', b: .05, r: 0 }, { id: 'sword', s: 'wpn', n: 'ดาบอัศวิน', b: .1, r: 1 },
+  { id: 'axe', s: 'wpn', n: 'ขวานไวกิ้ง', b: .15, r: 1 }, { id: 'hammer', s: 'wpn', n: 'ค้อนยักษ์', b: .2, r: 1 }, { id: 'wand', s: 'wpn', n: 'ไม้กายสิทธิ์', b: .25, r: 2 },
 ];
-const ACC_SLOTS = ['hat', 'eye', 'neck'];
+const ACC_SLOTS = ['hat', 'eye', 'neck', 'back', 'aura'];
+const RAR = [{ n: 'ธรรมดา' }, { n: 'หายาก' }, { n: 'ตำนาน' }];
+// outfit sets: wear all 3 pieces for a bonus in adventure fights
+const SETS = [
+  { id: 'knight', ic: '⚔️', n: 'ชุดอัศวิน', items: ['knight', 'sword', 'cape'], b: 'hp', v: .15, d: 'เลือดสูงสุด +15%' },
+  { id: 'wizard', ic: '🔮', n: 'ชุดพ่อมด', items: ['wiz', 'star', 'wand'], b: 'ult', v: 26, d: 'ท่าไม้ตายใช้แค่ 26 บล็อก (ปกติ 35)' },
+  { id: 'pirate', ic: '🏴‍☠️', n: 'ชุดโจรสลัด', items: ['pirate', 'patch', 'stripe'], b: 'pot', v: .2, d: 'ยาเติมเลือดเติม 60% (ปกติ 40%)' },
+  { id: 'angel', ic: '😇', n: 'ชุดนางฟ้า', items: ['bow', 'angel', 'luv'], b: 'regen', v: .04, d: 'ฟื้นเลือด 4% ทุกตาที่เราตี' },
+  { id: 'dragon', ic: '🐉', n: 'ชุดมังกร', items: ['dragon', 'fire', 'hammer'], b: 'atk', v: .12, d: 'ตีแรงขึ้นอีก +12%' },
+];
 const nOwned = slots => ensureAdv().items.filter(id => ACC_BY[id] && slots.includes(ACC_BY[id].s)).length;
 const nAll = slots => ACC_ITEMS.filter(x => slots.includes(x.s)).length;
 const ACC_BY = Object.fromEntries(ACC_ITEMS.map(x => [x.id, x]));
-const SLOT_NAME = { hat: 'หมวก', eye: 'แว่นตา', neck: 'คอ / ผ้าคลุม', wpn: 'อาวุธ' };
+const SLOT_NAME = { hat: 'หมวก', eye: 'แว่นตา', neck: 'คอ / ผ้าคลุม', back: 'ปีก / ด้านหลัง', aura: 'ออร่า', wpn: 'อาวุธ' };
 const wpnBonus = () => { const w = ACC_BY[ensureAdv().eq.wpn]; return w ? w.b : 0; };
-const heroAtkNow = () => Math.round(heroAtk(ensureAdv().lv) * (1 + wpnBonus()) * 100) / 100;
+const setOn = (st, q) => { q = q || ensureAdv().eq; return st.items.every(id => ACC_BY[id] && q[ACC_BY[id].s] === id); };
+const setHave = st => { const a = ensureAdv(); return st.items.filter(id => a.items.includes(id)).length; };
+const setB = k => SETS.reduce((t, st) => t + (st.b === k && setOn(st) ? st.v : 0), 0);
+const heroAtkNow = () => Math.round(heroAtk(ensureAdv().lv) * (1 + wpnBonus() + setB('atk')) * 100) / 100;
+const heroHPNow = () => Math.round(heroHP(ensureAdv().lv) * (1 + setB('hp')));
+const ultNeed = () => setB('ult') || 35;
+const potHeal = () => POT_HEAL + setB('pot');
 function curAcc() {
   if (MODE !== 'adv' || !save.adv || !save.adv.eq) return null;
-  const q = save.adv.eq; return q.hat || q.eye || q.neck || q.wpn ? q : null;
+  const q = save.adv.eq; return q.hat || q.eye || q.neck || q.wpn || q.back || q.aura ? q : null;
 }
-const accKey = q => q ? `${q.hat || ''}.${q.eye || ''}.${q.neck || ''}.${q.wpn || ''}` : '';
+const accKey = q => q ? `${q.hat || ''}.${q.eye || ''}.${q.neck || ''}.${q.wpn || ''}.${q.back || ''}.${q.aura || ''}` : '';
 const TOPY = [-.86, -1.02, -.92, -.9, -.93];
 function star5(ctx, x, y, R, col) {
   ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
@@ -3475,6 +3530,100 @@ function accCape(ctx, r, P) {
   ctx.fillStyle = '#c9404b'; ctx.fill();
   ctx.beginPath(); ctx.moveTo(.72 * r, 0); ctx.quadraticCurveTo(1 * r, .5 * r, 1.06 * r + w, 1.14 * r); ctx.lineTo(.82 * r, 1.08 * r);
   ctx.quadraticCurveTo(.8 * r, .5 * r, .58 * r, 0); ctx.closePath(); ctx.fillStyle = '#94303a'; ctx.fill();
+}
+// 9.6: behind the body — wings flap a little with P.tt
+function wingPair(ctx, r, P, draw) {
+  const f = Math.sin(P.tt) * .07;
+  for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * .42 * r, -.28 * r * P.sy); ctx.scale(sd, 1); ctx.rotate(-f); draw(ctx); ctx.restore(); }
+}
+function accBack(ctx, r, P, id) {
+  if (id === 'bat' || id === 'dragon') {
+    const dr = id === 'dragon', L = dr ? 1.5 : 1.25, c1 = dr ? '#d8433a' : '#6b3fa0', c2 = dr ? '#a82a2a' : '#4a2a73', bone = dr ? '#6e1f1a' : '#3a2058';
+    wingPair(ctx, r, P, g => {
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(L * .55 * r, -.62 * r); g.lineTo(L * r, -.5 * r);
+      for (let i = 0; i < 3; i++) { const x0 = L * r * (1 - i / 3), x1 = L * r * (1 - (i + 1) / 3); g.quadraticCurveTo((x0 + x1) / 2, .02 * r + (i === 2 ? .1 * r : 0), x1, i === 2 ? .3 * r : .12 * r); }
+      g.closePath(); g.fillStyle = c1; g.fill();
+      g.strokeStyle = bone; g.lineWidth = .07 * r; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(L * .55 * r, -.62 * r); g.lineTo(L * r, -.5 * r); g.stroke();
+      g.lineWidth = .04 * r; g.strokeStyle = c2;
+      for (const t of [.34, .67]) { g.beginPath(); g.moveTo(L * .55 * r, -.6 * r); g.lineTo(L * r * (1 - t) + .04 * r, .1 * r); g.stroke(); }
+      if (dr) { fTri(g, L * .55 * r, -.62 * r, L * .6 * r, -.85 * r, L * .66 * r, -.6 * r, '#f9b938'); fTri(g, L * r, -.5 * r, L * 1.12 * r, -.66 * r, L * 1.04 * r, -.42 * r, '#f9b938'); }
+    });
+  } else if (id === 'fly') {
+    wingPair(ctx, r, P, g => {
+      fE(g, .62 * r, -.42 * r, .55 * r, .4 * r, '#ff8fc8', -.45); fE(g, .5 * r, .2 * r, .36 * r, .3 * r, '#8fd0ff', .5);
+      fE(g, .62 * r, -.42 * r, .4 * r, .27 * r, '#ffb8de', -.45);
+      fE(g, .8 * r, -.5 * r, .1 * r, .1 * r, '#fff'); fE(g, .5 * r, -.3 * r, .06 * r, .06 * r, '#fff'); fE(g, .55 * r, .22 * r, .08 * r, .08 * r, '#fff');
+    });
+  } else if (id === 'angel') {
+    wingPair(ctx, r, P, g => {
+      const rows = [[.62, -.5, 1], [.46, -.15, .82], [.3, .18, .64]];
+      for (const [len, y, k] of rows) for (let i = 4; i >= 0; i--) {
+        const x = (.18 + i * .26 * k) * r; fE(g, x, (y + i * .03) * r, .22 * r * k + .06 * r, .13 * r, i % 2 ? '#e6ecfa' : '#ffffff', .5 + i * .08);
+      }
+      fE(g, .3 * r, -.48 * r, .3 * r, .16 * r, '#ffffff', .3);
+    });
+    ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = .06 * r; ctx.beginPath(); ctx.ellipse(0, (TOPY[0] - .42) * r * P.sy, .42 * r, .11 * r, 0, 0, 7); ctx.stroke();
+  } else if (id === 'jet') {
+    const fl = .5 + .5 * Math.sin(P.tt * 2.3);
+    for (const sd of [-1, 1]) {
+      const x = sd * .98 * r;
+      fTri(ctx, x - .14 * r, .52 * r, x + .14 * r, .52 * r, x, (.95 + .2 * fl) * r, '#ff8a2a');
+      fTri(ctx, x - .08 * r, .52 * r, x + .08 * r, .52 * r, x, (.78 + .12 * fl) * r, '#ffe08a');
+      rrect(ctx, x - .2 * r, -.55 * r, .4 * r, 1.05 * r, .18 * r); ctx.fillStyle = '#8f98b2'; ctx.fill();
+      ctx.fillStyle = '#c9d0e2'; ctx.fillRect(x - .12 * r, -.45 * r, .07 * r, .8 * r);
+      rrect(ctx, x - .16 * r, .4 * r, .32 * r, .14 * r, .05 * r); ctx.fillStyle = '#4b4568'; ctx.fill();
+      fE(ctx, x, -.55 * r, .14 * r, .1 * r, '#e8434f');
+    }
+  }
+}
+// auras: 'b' = behind everything, 'f' = in front of the monster
+function accAura(ctx, r, P, id, layer) {
+  const t = P.tt;
+  if (id === 'sparkle') {
+    for (let i = 0; i < 4; i++) {
+      const a = t * .5 + i * Math.PI / 2, x = Math.cos(a) * 1.3 * r, y = Math.sin(a) * .9 * r - .1 * r, front = Math.sin(a) > 0;
+      if ((layer === 'f') !== front) continue;
+      star5(ctx, x, y, (.17 + .05 * Math.sin(t + i)) * r, i % 2 ? '#fff080' : '#9fe8ff');
+    }
+  } else if (id === 'luv') {
+    if (layer !== 'f') return;
+    for (let i = 0; i < 3; i++) {
+      const k = ((t * .25 + i / 3) % 1), x = (i - 1) * .95 * r + Math.sin(t + i * 2) * .1 * r, y = (.4 - 1.7 * k) * r;
+      ctx.globalAlpha = Math.min(1, 1.6 - 1.6 * k); heartP(ctx, x, y, (.12 + .06 * (1 - k)) * r); ctx.fillStyle = i === 1 ? '#ff5e86' : '#ff9bb3'; ctx.fill(); ctx.globalAlpha = 1;
+    }
+  } else if (id === 'fire' || id === 'frost' || id === 'gold') {
+    const C = { fire: ['rgba(255,140,40,.55)', 'rgba(255,80,40,0)', '#ff8a2a', '#ffe08a'], frost: ['rgba(140,210,255,.55)', 'rgba(140,210,255,0)', '#9fd8ff', '#ffffff'], gold: ['rgba(255,214,90,.6)', 'rgba(255,214,90,0)', '#ffc83a', '#fff4b8'] }[id];
+    if (layer === 'b') {
+      const g = ctx.createRadialGradient(0, -.05 * r, .3 * r, 0, -.05 * r, 1.55 * r); g.addColorStop(0, C[0]); g.addColorStop(1, C[1]);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -.05 * r, 1.55 * r, 1.5 * r, 0, 0, 7); ctx.fill();
+      if (id === 'gold') { // slow light rays (solid in the pixel theme, where soft glows disappear)
+        ctx.save(); ctx.rotate(t * .12);
+        for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.fillStyle = RETRO ? (i % 2 ? '#ffc83a' : '#ffe066') : (i % 2 ? 'rgba(255,200,58,.55)' : 'rgba(255,236,140,.6)');
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-.15 * r, -1.75 * r); ctx.lineTo(.15 * r, -1.75 * r); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+      }
+      if (id === 'frost') for (let i = 0; i < 9; i++) { // ice crystals around the head
+        const a = -Math.PI / 2 + (i - 4) * .36, h = (i % 2 ? .3 : .48) * r, bx = Math.cos(a) * 1.0 * r, by = Math.sin(a) * 1.0 * r - .05 * r, nx = Math.cos(a), ny = Math.sin(a);
+        fTri(ctx, bx - ny * .13 * r, by + nx * .13 * r, bx + ny * .13 * r, by - nx * .13 * r, bx + nx * h, by + ny * h, i % 2 ? '#d8f0ff' : '#9fd8ff');
+      }
+      if (id === 'fire') for (let i = 0; i < 7; i++) {
+        const a = -Math.PI / 2 + (i - 3) * .42, h = (.45 + .18 * Math.sin(t * 2 + i * 1.7)) * r, bx = Math.cos(a) * 1.05 * r, by = Math.sin(a) * 1.05 * r;
+        const nx = Math.cos(a), ny = Math.sin(a);
+        fTri(ctx, bx - ny * .2 * r, by + nx * .2 * r, bx + ny * .2 * r, by - nx * .2 * r, bx + nx * h, by + ny * h, C[2]);
+        fTri(ctx, bx - ny * .1 * r, by + nx * .1 * r, bx + ny * .1 * r, by - nx * .1 * r, bx + nx * h * .6, by + ny * h * .6, C[3]);
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const a = t * .35 + i * TAU / 3, x = Math.cos(a) * 1.25 * r, y = Math.sin(a) * .5 * r + .25 * r;
+        if (id === 'frost') {
+          ctx.strokeStyle = C[3]; ctx.lineWidth = .045 * r; ctx.lineCap = 'round';
+          for (let j = 0; j < 3; j++) { const b = j * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(b) * .13 * r, y - Math.sin(b) * .13 * r); ctx.lineTo(x + Math.cos(b) * .13 * r, y + Math.sin(b) * .13 * r); ctx.stroke(); }
+        } else if (id === 'fire') fE(ctx, x, y - .3 * r, .06 * r, .06 * r, C[3]);
+        else star5(ctx, x, y - .2 * r, .13 * r, C[3]);
+      }
+    }
+  }
 }
 function accHat(ctx, r, L, P, id) {
   ctx.save(); ctx.translate(0, TOPY[L.shape] * r * P.sy + .14 * r);
@@ -3620,24 +3769,29 @@ function heroThumb(L, q, px, zoom) { // zoom: 'head' or 'neck' for item pictures
   THUMBS.set(key, u); return u;
 }
 const myThumb = (px, bare) => heroThumb(heroLook(), bare ? null : ensureAdv().eq, px);
-function itemThumb(x) { const q = { hat: '', eye: '', neck: '', wpn: '' }; q[x.s] = x.id; return heroThumb(heroLook(), q, 80, x.s === 'neck' || x.s === 'wpn' ? 'neck' : 'head'); }
-function advGiveItem() {
-  const a = ensureAdv(), left = ACC_ITEMS.filter(x => !a.items.includes(x.id));
+function itemThumb(x) { const q = { hat: '', eye: '', neck: '', wpn: '', back: '', aura: '' }; q[x.s] = x.id; return heroThumb(heroLook(), q, 80, x.s === 'back' || x.s === 'aura' ? '' : x.s === 'neck' || x.s === 'wpn' ? 'neck' : 'head'); }
+function advGiveItem(fromBoss) {
+  const a = ensureAdv(), W8 = fromBoss ? [1, 2, 4] : [3, 1, 0];
+  const left = ACC_ITEMS.filter(x => !a.items.includes(x.id) && W8[x.r | 0] > 0);
   if (!left.length) return null;
-  const slots = [...new Set(left.map(x => x.s))], s = slots[rnd(slots.length)], pool = left.filter(x => x.s === s), it = pool[rnd(pool.length)];
+  let roll = Math.random() * left.reduce((t, x) => t + W8[x.r | 0], 0), it = left[0];
+  for (const x of left) { roll -= W8[x.r | 0]; if (roll < 0) { it = x; break; } }
   a.items.push(it.id);
-  const auto = !a.eq[s]; if (auto) a.eq[s] = it.id;
-  return { it, auto };
+  const s = it.s, auto = !a.eq[s]; if (auto) a.eq[s] = it.id;
+  const done = SETS.find(st => st.items.includes(it.id) && setHave(st) === st.items.length);
+  return { it, auto, done };
 }
 function rewardHtml(g) {
-  return `<div class="rwd"><div class="dropTag">ซอมบี้ทำของตก! 🎁</div><img src="${itemThumb(g.it)}" alt=""><b>${g.it.n}</b><small>${SLOT_NAME[g.it.s]}${g.it.b ? ` · ตีแรงขึ้น +${Math.round(g.it.b * 100)}%` : ''} · ${g.auto ? 'ใส่ให้แล้ว' : `เปลี่ยนได้ที่ แต่งมอนสเตอร์ → ${g.it.s === 'wpn' ? '⚔️' : '💍'}`}</small>
+  const rr = g.it.r | 0;
+  return `<div class="rwd${rr ? ' r' + rr : ''}"><div class="dropTag">${rr === 2 ? 'ของระดับตำนาน!! 🌟' : 'ซอมบี้ทำของตก! 🎁'}</div>${rr ? `<span class="rtag r${rr}">${RAR[rr].n}</span>` : ''}<img src="${itemThumb(g.it)}" alt=""><b>${g.it.n}</b><small>${SLOT_NAME[g.it.s]}${g.it.b ? ` · ตีแรงขึ้น +${Math.round(g.it.b * 100)}%` : ''} · ${g.auto ? 'ใส่ให้แล้ว' : `เปลี่ยนได้ที่ แต่งมอนสเตอร์ → ${g.it.s === 'wpn' ? '⚔️' : '💍'}`}</small>
+    ${g.done ? `<small style="color:#7dff9a">ได้ครบ${g.done.ic} ${g.done.n} แล้ว! ใส่ทั้งชุดได้ที่ 📖 สมุดสะสม</small>` : ''}
     ${g.auto ? '' : `<button class="btn ghost small" data-eq="${g.it.s}:${g.it.id}">${g.it.s === 'wpn' ? 'ถือเลย' : 'ใส่เลย'}</button>`}</div>`;
 }
 function xpHtml(gain, lv0) {
   const a = ensureAdv(), pct = Math.round(100 * a.xp / needXP(a.lv));
   return `<div class="xpwrap">${gain ? `<b class="xpgain">XP +${gain}</b>` : ''}
-    <div class="xpbar big"><i style="width:${pct}%"></i></div><small>Lv ${a.lv} · ${a.xp}/${needXP(a.lv)} XP · เลือด ${heroHP(a.lv)} · ตีบล็อกละ ${heroAtkNow()}</small>
-    ${lv0 && a.lv > lv0 ? `<div class="lvup">เลเวลอัป! Lv ${lv0} → ${a.lv} · เลือด ${heroHP(a.lv)} · พลังตี ×${heroAtkNow()}</div>` : ''}</div>`;
+    <div class="xpbar big"><i style="width:${pct}%"></i></div><small>Lv ${a.lv} · ${a.xp}/${needXP(a.lv)} XP · เลือด ${heroHPNow()} · ตีบล็อกละ ${heroAtkNow()}</small>
+    ${lv0 && a.lv > lv0 ? `<div class="lvup">เลเวลอัป! Lv ${lv0} → ${a.lv} · เลือด ${heroHPNow()} · พลังตี ×${heroAtkNow()}</div>` : ''}</div>`;
 }
 
 /* ---------- the 1-on-1 fight ---------- */
@@ -3646,7 +3800,8 @@ function duelSetup(n, restore) {
   const a = ensureAdv(), c = CFG, h = heroLook(), node = advNode(n), rs = restore && restore.duel && typeof restore.duel === 'object' ? restore.duel : null;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   mons = []; zoms = []; breakers = [];
-  duel = { max: heroHP(a.lv), atk: heroAtkNow(), zAtk: c.zAtk, every: c.every, cd: c.every, turn: 0, hp: heroHP(a.lv),
+  ULT_NEED = ultNeed();
+  duel = { max: heroHPNow(), atk: heroAtkNow(), zAtk: c.zAtk, every: c.every, cd: c.every, turn: 0, hp: heroHPNow(),
     pow: 0, shield: 0, rage: false, pu: 0, trait: c.trait || '', big: !!c.boss };
   if (rs) { duel.hp = clamp(rs.hp | 0, 1, duel.max); duel.cd = clamp(rs.cd | 0, 1, duel.every); duel.turn = Math.max(0, rs.turn | 0);
     duel.pow = clamp(rs.pow | 0, 0, ULT_NEED); duel.shield = rs.sh ? 1 : 0; duel.pu = clamp(rs.pu | 0, 0, POT_PER_FIGHT); duel.rage = !!rs.rage; }
@@ -3670,7 +3825,7 @@ function duelHUD() {
   advToolsHUD();
 }
 // ultimate: clearing blocks fills the gauge; when full, one tap = a big free hit that also breaks the bone shield
-const ULT_NEED = 35, ULT_BLOCKS = 15;
+let ULT_NEED = 35; const ULT_BLOCKS = 15; // ULT_NEED follows the wizard set (ultNeed())
 const zHit = () => Math.round(duel.zAtk * (duel.rage ? (duel.big ? 1.4 : 1.3) : 1));
 function advToolsHUD() {
   const box = $('#advTools'), on = MODE === 'adv' && !!duel && !!boss && phase === 'play';
@@ -3724,6 +3879,11 @@ async function duelTurn(mBefore) {
   duel.turn++;
   const was = duel.pow; duel.pow = Math.min(ULT_NEED, duel.pow + blocks);
   await heroAttack(dmg, blocks);
+  const rg = setB('regen');
+  if (rg && MODE === 'adv' && duel && hero && duel.hp > 0 && duel.hp < duel.max && boss && boss.hp > 0) {
+    const h2 = Math.min(duel.max - duel.hp, Math.max(1, Math.round(duel.max * rg))); duel.hp += h2;
+    dmgNum(hero.x * W, hero.y * H - heroR() * 1.1, '+' + h2, 'p'); updateHUD();
+  }
   if (MODE === 'adv' && duel && was < ULT_NEED && duel.pow >= ULT_NEED && boss && boss.hp > 0) { toast('ท่าไม้ตายพร้อม! ⚡'); SND.charge(); }
   if (MODE !== 'adv' || !duel) return; // left the fight meanwhile
   if (boss && boss.hp <= 0) return duelEnd(true);
@@ -3813,7 +3973,7 @@ function usePotion() {
   if (!potions()) { toast('ยาหมดแล้ว'); SND.nope(); return; }
   if (duel.pu >= POT_PER_FIGHT) { toast('ใช้ยาได้รอบละ 2 ขวด'); SND.nope(); return; }
   if (duel.hp >= duel.max) { toast('เลือดยังเต็มอยู่'); SND.nope(); return; }
-  const heal = Math.min(duel.max - duel.hp, Math.round(duel.max * POT_HEAL));
+  const heal = Math.min(duel.max - duel.hp, Math.round(duel.max * potHeal()));
   a.potUsed++; duel.pu++; duel.hp += heal; persist();
   const Rh = heroR(); hero.jump = performance.now() + 600;
   dmgNum(hero.x * W, hero.y * H - Rh * 1.1, '+' + heal, 'p'); SND.sparkle();
@@ -3853,7 +4013,7 @@ function amRefreshTeam() {
   $('#amTeamImg').src = myThumb(64);
   $('#amLv').textContent = `${heroLook().name} · Lv ${a.lv}`;
   $('#amXp').style.width = Math.round(100 * a.xp / needXP(a.lv)) + '%';
-  $('#amXpTxt').textContent = `${a.xp}/${needXP(a.lv)} XP · ❤ ${heroHP(a.lv)} · ⚔ ×${heroAtkNow()} · 🧪 ${potions()}`;
+  $('#amXpTxt').textContent = `${a.xp}/${needXP(a.lv)} XP · ❤ ${heroHPNow()} · ⚔ ×${heroAtkNow()} · 🧪 ${potions()}${SETS.filter(st => setOn(st)).map(st => ' ' + st.ic).join('')}`;
   const m = amEl.querySelector('.amMark img'); if (m) m.src = myThumb(96);
   $('#amDressImg').src = myThumb(48);
   const nx = advNode(a.at); $('#amGoTxt').textContent = nx.name + (nx.t === 'B' ? ' 💀' : '');
@@ -3931,7 +4091,7 @@ function advInfo(i) {
   const xp = st ? Math.round(advBase(n) * .4) : advBase(n) + 10;
   openModal(`<h2>${boss ? '💀 บอส' : '🧟 ซอมบี้'} ${n.name}</h2><p class="amWhere">${n.place}</p>
     ${st ? `<div class="stars small">${[1, 2, 3].map(j => `<span class="${j <= st ? 'on' : ''}">★</span>`).join('')}</div>` : ''}
-    <div class="vs"><div><img src="${myThumb(72)}" alt=""><b>❤ ${heroHP(a.lv)}</b><small>${esc(heroLook().name)} Lv ${a.lv}<br>ตีบล็อกละ ${heroAtkNow()}</small></div>
+    <div class="vs"><div><img src="${myThumb(72)}" alt=""><b>❤ ${heroHPNow()}</b><small>${esc(heroLook().name)} Lv ${a.lv}<br>ตีบล็อกละ ${heroAtkNow()}</small></div>
       <span class="vsx">VS</span>
       <div><span class="zic">${boss ? '💀' : '🧟'}</span><b>❤ ${c.start}</b><small>${boss ? 'บอส' : 'ซอมบี้'}<br>ตี −${c.zAtk} ทุก ${c.every} ตา</small></div></div>
     ${c.trait ? `<div class="trait"><i>${TRAIT_INFO[c.trait].ic}</i><div><b>${TRAIT_INFO[c.trait].name}</b><small>${TRAIT_INFO[c.trait].desc(boss)}</small></div></div>` : ''}
@@ -3948,7 +4108,8 @@ function advResult(win) {
     const q = hp / max; stars = q >= .6 ? 3 : q >= .3 ? 2 : 1;
     gain = first ? base + 10 * stars : Math.round(base * .4) + 10 * Math.max(0, stars - prev);
     a.stars[i] = Math.max(prev, stars);
-    if (Math.random() < (boss && first ? 1 : first ? .35 : .12)) g = advGiveItem();
+    if (Math.random() < (boss && first ? 1 : first ? .35 : .12)) g = advGiveItem(boss);
+    if (g && (g.it.r | 0) === 2) setTimeout(() => SND.charge(), 350);
     if (boss && first && !g) gain += 60;
     if (potions() < POT_MAX && (boss && first || Math.random() < (first ? .3 : .12))) { a.potGot++; pot = 1; }
   } else gain = Math.round(base * .2);
@@ -3995,7 +4156,8 @@ let heroDraft = null, heroFirst = false, dressBack = '';
 function dressTabs(on) {
   return heroFirst ? '' : `<div class="dtabs" role="tablist"><button role="tab" class="${on === 'look' ? 'on' : ''}" aria-selected="${on === 'look'}" data-act="advtablook">🎨 หน้าตา</button>
     <button role="tab" class="${on === 'acc' ? 'on' : ''}" aria-selected="${on === 'acc'}" data-act="advtabacc">💍 ประดับ <small>${nOwned(ACC_SLOTS)}/${nAll(ACC_SLOTS)}</small></button>
-    <button role="tab" class="${on === 'wpn' ? 'on' : ''}" aria-selected="${on === 'wpn'}" data-act="advtabwpn">⚔️ อาวุธ <small>${nOwned(['wpn'])}/${nAll(['wpn'])}</small></button></div>`;
+    <button role="tab" class="${on === 'wpn' ? 'on' : ''}" aria-selected="${on === 'wpn'}" data-act="advtabwpn">⚔️ อาวุธ <small>${nOwned(['wpn'])}/${nAll(['wpn'])}</small></button>
+    <button role="tab" class="${on === 'book' ? 'on' : ''}" aria-selected="${on === 'book'}" data-act="advtabbook">📖 สมุด</button></div>`;
 }
 function advHeroEdit(first, back) {
   if (first !== undefined) { heroFirst = !!first; if (back !== undefined) dressBack = back; heroDraft = Object.assign({}, heroLook()); }
@@ -4043,7 +4205,7 @@ function advHeroSave() {
 function advDress(tab, back) { // open the dressing room on a tab
   if (back !== undefined) dressBack = back;
   heroFirst = false;
-  if (tab === 'acc' || tab === 'wpn') advWard(tab); else advHeroEdit(false);
+  if (tab === 'book') advBook(); else if (tab === 'acc' || tab === 'wpn') advWard(tab); else advHeroEdit(false);
 }
 let wardTab = 'acc';
 function advWard(tab) {
@@ -4055,8 +4217,9 @@ function advWard(tab) {
     ${slots.map(s => `<div class="label">${SLOT_NAME[s]}</div><div class="wgrid">
       <button class="witem${a.eq[s] ? '' : ' on'}" data-eq="${s}:" aria-pressed="${!a.eq[s]}"><b>—</b><span>${wpn ? 'มือเปล่า' : 'ไม่ใส่'}</span></button>
       ${ACC_ITEMS.filter(x => x.s === s).map(x => a.items.includes(x.id)
-        ? `<button class="witem${a.eq[s] === x.id ? ' on' : ''}" data-eq="${s}:${x.id}" aria-pressed="${a.eq[s] === x.id}"><img src="${itemThumb(x)}" alt=""><span>${x.n}</span>${wpn ? `<small>${x.b ? `ตี +${Math.round(x.b * 100)}%` : 'ตีปกติ'}</small>` : ''}</button>`
-        : '<button class="witem lock" disabled><b>?</b><span>ยังไม่เจอ</span></button>').join('')}</div>`).join('')}
+        ? `<button class="witem${x.r ? ' r' + x.r : ''}${a.eq[s] === x.id ? ' on' : ''}" data-eq="${s}:${x.id}" aria-pressed="${a.eq[s] === x.id}">${x.r ? `<i class="rt">${RAR[x.r].n}</i>` : ''}<img src="${itemThumb(x)}" alt=""><span>${x.n}</span>${wpn ? `<small>${x.b ? `ตี +${Math.round(x.b * 100)}%` : 'ตีปกติ'}</small>` : ''}</button>`
+        : `<button class="witem lock${x.r ? ' r' + x.r : ''}" disabled>${x.r ? `<i class="rt">${RAR[x.r].n}</i>` : ''}<b>?</b><span>${x.r === 2 ? 'ดรอปจากบอส' : 'ยังไม่เจอ'}</span></button>`).join('')}</div>`).join('')}
+    ${SETS.some(st => setOn(st)) ? `<p class="wstat">${SETS.filter(st => setOn(st)).map(st => `${st.ic} ${st.n}: ${st.d}`).join('<br>')}</p>` : ''}
     <p class="thnote">เก็บได้ ${nOwned(slots)}/${nAll(slots)} ชิ้น · ชนะซอมบี้มีโอกาสได้ของตก บอสดรอปแน่นอน</p>
     <button class="btn" data-act="advwdone">เสร็จ</button><button class="xbtn" data-act="advwdone" aria-label="ปิด">✕</button>`);
   card.scrollTop = keep;
@@ -4064,12 +4227,53 @@ function advWard(tab) {
 function advEquip(b) {
   const [s, id] = b.dataset.eq.split(':'), a = ensureAdv();
   if (!SLOT_NAME[s] || (id && (!ACC_BY[id] || !a.items.includes(id)))) return;
+  const before = SETS.filter(st => setOn(st)).map(st => st.id);
   a.eq[s] = id || ''; persist(); SND.select();
-  if (s === 'wpn' && duel && MODE === 'adv') { duel.atk = heroAtkNow(); updateHUD(); }
-  if (card.querySelector('.wgrid')) advWard();
+  statsRefresh();
+  const nw = SETS.find(st => setOn(st) && !before.includes(st.id));
+  if (nw) { toast(`ครบ${nw.n}! ${nw.ic}`); SND.charge(); }
+  if (card.querySelector('.setc')) advBook();
+  else if (card.querySelector('.wgrid')) advWard();
   else { b.textContent = 'ใส่แล้ว ✓'; b.disabled = true; }
   if (advIsOpen) amRefreshTeam();
 }
+// equipment changed: update an ongoing fight (max HP, attack, ultimate gauge size)
+function statsRefresh() {
+  ULT_NEED = ultNeed();
+  if (duel && MODE === 'adv') {
+    const mx = heroHPNow(); if (mx > duel.max) duel.hp += mx - duel.max; duel.max = mx; duel.hp = Math.min(duel.hp, duel.max);
+    duel.atk = heroAtkNow(); updateHUD();
+  }
+}
+function equipSet(id) {
+  const st = SETS.find(x => x.id === id), a = ensureAdv(); if (!st || setHave(st) < st.items.length) return;
+  for (const it of st.items) a.eq[ACC_BY[it].s] = it;
+  persist(); statsRefresh(); SND.charge(); toast(`ใส่${st.n}แล้ว! ${st.ic}`);
+  if (advIsOpen) amRefreshTeam();
+  advBook();
+}
+// the collection book: everything there is to find, and the outfit sets
+function advBook() {
+  wardTab = 'book';
+  const a = ensureAdv(), keep = card.querySelector('.setc') ? card.scrollTop : 0, all = ACC_ITEMS.length, have = ACC_ITEMS.filter(x => a.items.includes(x.id)).length;
+  const leg = ACC_ITEMS.filter(x => x.r === 2), legH = leg.filter(x => a.items.includes(x.id)).length;
+  const cell = x => a.items.includes(x.id)
+    ? `<button class="witem${x.r ? ' r' + x.r : ''}${a.eq[x.s] === x.id ? ' on' : ''}" data-eq="${x.s}:${x.id}" aria-pressed="${a.eq[x.s] === x.id}" aria-label="${x.n}${x.r ? ' ' + RAR[x.r].n : ''}">${x.r ? `<i class="rt">${RAR[x.r].n}</i>` : ''}<img src="${itemThumb(x)}" alt=""><span>${x.n}</span></button>`
+    : `<button class="witem lock${x.r ? ' r' + x.r : ''}" disabled aria-label="ยังไม่เจอ${x.r ? ' ' + RAR[x.r].n : ''}">${x.r ? `<i class="rt">${RAR[x.r].n}</i>` : ''}<b>?</b><span>${x.r === 2 ? 'ดรอปจากบอส' : 'ยังไม่เจอ'}</span></button>`;
+  openModal(`<h2>สมุดสะสม</h2>${dressTabs('book')}
+    <div class="bkhead"><b>${have}/${all} ชิ้น</b><div class="bkbar"><i style="width:${Math.round(100 * have / all)}%"></i></div>
+      <small>ตำนาน ${legH}/${leg.length} · ของหายากกับตำนานมีกรอบสี · ของตำนานได้จากบอสเท่านั้น</small></div>
+    <div class="label">ชุดเซ็ต · ใส่ครบ 3 ชิ้นได้โบนัสตอนสู้</div>
+    ${SETS.map(st => { const on = setOn(st), h = setHave(st), full = h === st.items.length;
+      return `<div class="setc${on ? ' on' : ''}"><div class="st"><em>${st.ic}</em>${st.n}<small>${on ? 'ใส่ครบ ✓' : `มี ${h}/${st.items.length}`}</small></div>
+        <div class="pcs">${st.items.map(id => { const x = ACC_BY[id]; return a.items.includes(id) ? `<span><img src="${itemThumb(x)}" alt="">${x.n}</span>` : `<span><b>?</b>${SLOT_NAME[x.s].split(' ')[0]}</span>`; }).join('')}</div>
+        <div class="bn">โบนัส: ${st.d}</div>
+        ${full && !on ? `<button class="btn ghost" data-set="${st.id}">ใส่ทั้งชุด</button>` : ''}</div>`; }).join('')}
+    ${['hat', 'eye', 'neck', 'back', 'aura', 'wpn'].map(sl => `<div class="label">${SLOT_NAME[sl]} · ${nOwned([sl])}/${nAll([sl])}</div><div class="wgrid">${ACC_ITEMS.filter(x => x.s === sl).map(cell).join('')}</div>`).join('')}
+    <button class="btn" data-act="advwdone">เสร็จ</button><button class="xbtn" data-act="advwdone" aria-label="ปิด">✕</button>`);
+  card.scrollTop = keep;
+}
+
 // sync: keep the furthest adventure of the two saves
 function advMerge(r) {
   if (!r || typeof r !== 'object') return false;
@@ -4105,6 +4309,7 @@ card.addEventListener('click', e => {
   const act = b.dataset.act;
   if (b.dataset.eq !== undefined) { e.stopImmediatePropagation(); SND.unlock(); advEquip(b); return; }
   if (b.dataset.hero !== undefined) { e.stopImmediatePropagation(); SND.unlock(); advHeroPick(b); return; }
+  if (b.dataset.set !== undefined) { e.stopImmediatePropagation(); SND.unlock(); equipSet(b.dataset.set); return; }
   if (!act || !act.startsWith('adv')) return;
   e.stopImmediatePropagation(); SND.unlock(); SND.click();
   if (act === 'adv') advOpen(-1);
@@ -4118,6 +4323,7 @@ card.addEventListener('click', e => {
   else if (act === 'advdress') advDress('look', 'main');
   else if (act === 'advtablook') advDress('look');
   else if (act === 'advtabacc') { heroStore(); advDress('acc'); }
+  else if (act === 'advtabbook') { heroStore(); advDress('book'); }
   else if (act === 'advtabwpn') { heroStore(); advDress('wpn'); }
   else if (act === 'advherook') advHeroSave();
   else if (act === 'advwdone') dressClose();
