@@ -492,6 +492,41 @@ body.retro .herobar i{background:repeating-linear-gradient(90deg,#ff8aa5 0 6px,#
   text-shadow:0 2px 0 #1E1733,0 0 8px rgba(0,0,0,.4);animation:dmgUp 1s ease-out forwards}
 .dmg.z{color:#ffe08a}.dmg.h{color:#ff6b7a}
 body.retro .dmg{text-shadow:2px 2px 0 #06061a,-2px 0 0 #06061a,2px 0 0 #06061a,0 -2px 0 #06061a}
+.dmg.s{color:#9fd8ff;font-size:18px}.dmg.p{color:#7dff9a}
+.bossbar.shd{box-shadow:0 0 0 2px #9fd8ff,0 0 10px 2px rgba(120,200,255,.75)}
+.bossbar.rage i{background:#ff2338}
+.advtools{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;display:none;gap:6px}
+.advtools.on{display:flex}
+.advtools button{position:relative;display:flex;align-items:center;gap:3px;height:36px;padding:0 9px;border-radius:999px;border:2px solid rgba(255,255,255,.45);
+  background:rgba(12,10,30,.62);color:#fff;font:600 13px/1 var(--body);cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.advtools button:active{transform:scale(.94)}
+.advtools button:disabled{opacity:.45;cursor:default}
+.advtools button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.advtools .ic{font-size:17px;line-height:1;position:relative}
+.advtools .lb{position:relative;white-space:nowrap}
+.ultbtn .fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,rgba(249,185,56,.45),rgba(255,224,138,.65));transition:width .3s}
+.ultbtn.ready{border-color:#ffe08a;background:linear-gradient(180deg,#ffd25a,#de941a);color:#3a2200;animation:ultGlow 1s ease-in-out infinite alternate}
+.ultbtn.ready .fill{display:none}
+@keyframes ultGlow{from{box-shadow:0 0 0 0 rgba(255,210,90,.0)}to{box-shadow:0 0 14px 3px rgba(255,210,90,.85)}}
+.potbtn b{font-family:var(--display);font-size:15px;position:relative}
+body.retro .advtools button{border-radius:0;border-color:#06061a;box-shadow:3px 3px 0 #06061a;background:#24304a}
+body.retro .ultbtn.ready{background:#ffe23c;color:#06061a}
+body.retro .ultbtn .fill{background:repeating-linear-gradient(90deg,#f9b938 0 6px,#de941a 6px 8px);opacity:.7;transition-timing-function:steps(4)}
+body.xmas .advtools button{border-color:rgba(255,255,255,.7)}
+.trait{display:flex;gap:10px;align-items:center;text-align:left;background:var(--slot);border-radius:12px;padding:8px 10px;margin:6px 0}
+.trait i{font-style:normal;font-size:30px;line-height:1}
+.trait small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+body.retro .trait{border-radius:0}
+.potrow{text-align:center;font-weight:600;color:#7dff9a;margin:4px 0}
+.updbox{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center;margin:6px 0 10px;padding:10px 12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(125,255,154,.18),rgba(125,255,154,.08));box-shadow:inset 0 0 0 2px rgba(125,255,154,.55)}
+.updbox b{color:#7dff9a;font-family:var(--display);font-weight:600;font-size:17px}
+.updbox small{color:var(--mute);font-size:12.5px;line-height:1.35}
+.updbox .row{display:flex;gap:8px;justify-content:center}
+.updbox .row .btn{flex:1 1 auto;margin:0;min-height:40px;font-size:15px}
+body.retro .updbox{border-radius:0;box-shadow:inset 0 0 0 2px #7dff9a}
+@media (max-width:380px){.advtools{gap:4px}.advtools button{font-size:12px;padding:0 7px}.advtools .ic{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.ultbtn.ready{animation:none}}
 @keyframes dmgUp{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center}
 .vs>div{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -561,6 +596,7 @@ body.retro .amDress img{image-rendering:pixelated}
     <div class="side wave" id="waveTag" style="display:none"><b id="waveNo">ระลอก 1/3</b><small id="waveIn"></small></div>
     <div class="plus" id="zPlus">+2</div>
     <div class="bossbar" id="bossBar"><i></i><span></span></div>
+    <div class="advtools" id="advTools"><button class="ultbtn" id="ultBtn" type="button" aria-label="ท่าไม้ตาย"><i class="fill"></i><span class="ic" aria-hidden="true">⚡</span><span class="lb" id="ultLb">ท่าไม้ตาย</span></button><button class="potbtn" id="potBtn" type="button" aria-label="ยาเติมเลือด"><span class="ic" aria-hidden="true">🧪</span><b id="potN">0</b></button></div>
     <button class="skipbtn" id="skipBtn" type="button" aria-label="ข้ามฉากปะทะ">ข้าม<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3l6 5-6 5zM8 3l6 5-6 5z" fill="currentColor"/></svg></button>
     <div id="toast"></div>
   </section>
@@ -579,7 +615,7 @@ body.retro .amDress img{image-rendering:pixelated}
 (() => {
 'use strict';
 // 8.0: keep a short log of errors on this device (menu → รายงานปัญหา) and never leave the game stuck after one
-const VER = '9.4', ERRLOG = 'mvz-errlog';
+const VER = '9.5', ERRLOG = 'mvz-errlog';
 let lastErr = '', lastErrAt = 0;
 function errList() { try { return JSON.parse(localStorage.getItem(ERRLOG) || '[]') || []; } catch (e) { return []; } }
 function logErr(msg, where) {
@@ -2233,7 +2269,7 @@ function drawBoss(e, now, t, r) {
 let bbHp = -1, bbOn = false;
 function drawBossBar(r) {
   const el = $('#bossBar'), e = boss;
-  if (!e || e.dieAt) { if (bbOn) { el.style.display = 'none'; bbOn = false; } return; }
+  if (!e || e.dieAt) { if (bbOn) { el.style.display = 'none'; bbOn = false; el.classList.remove('shd', 'rage'); } return; }
   const R = bossR(r), w = Math.round(Math.max(64, R * 1.8)), h = 16;
   const x = Math.max(4, Math.min(W - w - 4, e.x * W - w / 2));
   let y = e.y * H - R * 1.6 - h;
@@ -2241,7 +2277,9 @@ function drawBossBar(r) {
   y = Math.max(4, y);
   if (!bbOn) { el.style.display = 'block'; bbOn = true; bbHp = -1; }
   el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; el.style.width = w + 'px';
-  if (bbHp !== e.hp) { bbHp = e.hp; el.firstChild.style.width = (100 * Math.max(0, e.hp / e.max)) + '%'; el.lastChild.textContent = `${e.label || 'บอส'} ${e.hp}`; }
+  const sh = MODE === 'adv' && duel ? duel.shield | 0 : 0, rg = MODE === 'adv' && duel && duel.rage ? 1 : 0, key = e.hp * 1e6 + sh * 2 + rg;
+  if (bbHp !== key) { bbHp = key; el.firstChild.style.width = (100 * Math.max(0, e.hp / e.max)) + '%'; el.lastChild.textContent = `${rg ? '😡 ' : ''}${sh ? '🛡️ ' : ''}${e.label || 'บอส'} ${e.hp}`;
+    el.classList.toggle('shd', sh > 0); el.classList.toggle('rage', !!rg); }
 }
 let rafId = 0;
 function runFrames() { if (!rafId && !document.hidden) rafId = requestAnimationFrame(frame); }
@@ -2280,6 +2318,7 @@ function updateHUD() {
   if (MODE === 'adv' && duel) return duelHUD();
   $('#lvl').textContent = 'ด่าน ' + level;
   $('#moves').textContent = movesLeft; $('#movesBox span').textContent = 'ตาที่เหลือ'; $('#movesBox').classList.remove('duel');
+  $('#advTools').classList.remove('on');
   $('#movesBox').classList.toggle('low', movesLeft <= 3);
   if (boss && !boss.dieAt && phase === 'play') { boss.hp = fieldZ(); boss.max = Math.max(boss.max, boss.hp); }
   setCounts(fieldM(), fieldZ());
@@ -2331,7 +2370,7 @@ function genLevel(ob) {
 }
 function levelIntro() {
   if (phase !== 'play' || modalOpen) return;
-  if (MODE === 'adv') { if (!duelIntro()) { if (boss && boss.crown) toast('บอส!'); obIntro(); } return; }
+  if (MODE === 'adv') { advBossToasted = false; advIntroChain(); return; }
   if (NW > 1 && !save.seen.wave) {
     openModal(`<h2 style="color:var(--gold)">ใหม่! ซอมบี้บุกเป็นระลอก</h2>
       <p>ซอมบี้ไม่มาพร้อมกันหมดแล้ว แต่ทยอยมา ${NW} ระลอก ครบกำหนดตาเมื่อไหร่สองฝั่งจะปะทะกันหนึ่งรอบ ตัวที่รอดอยู่ต่อในสนามรอสู้ระลอกถัดไป</p>
@@ -2906,6 +2945,64 @@ async function repAct(a) {
   if (!ok) { try { i.removeAttribute('readonly'); i.select(); ok = document.execCommand('copy'); } catch (e) {} i.setAttribute('readonly', ''); }
   showReport(ok ? 'คัดลอกแล้ว' : 'กดค้างในกล่องข้อความเพื่อคัดลอกเองนะ');
 }
+/* ---------- update notice: the game reads version.json from the GitHub repo ---------- */
+const UPD_URL = 'https://raw.githubusercontent.com/sleeppiizz/Zompopzle/main/version.json', UPD_KEY = 'mvz-upd';
+const IS_APP = location.protocol === 'file:', IS_PAGES = /github\.io$/.test(location.hostname);
+const verGt = (a, b) => { const A = String(a).split('.').map(n => parseInt(n, 10) || 0), B = String(b).split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(A.length, B.length); i++) { if ((A[i] || 0) !== (B[i] || 0)) return (A[i] || 0) > (B[i] || 0); } return false; };
+function updGet() { try { const d = JSON.parse(localStorage.getItem(UPD_KEY) || 'null'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+function updPut(d) { try { localStorage.setItem(UPD_KEY, JSON.stringify(d)); } catch (e) {} }
+function updInfo() { // the newer version to tell about, or null
+  const d = updGet();
+  if (!d.ver || !/^\d+(\.\d+){0,3}$/.test(d.ver) || !verGt(d.ver, VER) || d.skip === d.ver) return null;
+  return d;
+}
+async function updCheck(force) {
+  if (!IS_APP && !IS_PAGES && !force) return null;
+  const d = updGet();
+  if (!force && Date.now() - (d.t || 0) < 6 * 3600e3) return updInfo();
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 8000);
+  try {
+    const r = await fetch(UPD_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const ok = u => typeof u === 'string' && /^https:\/\/[^\s"<>]+$/.test(u) ? u : '';
+    updPut({ t: Date.now(), ver: String(j.ver || '').slice(0, 20), apk: String(j.apk || '').slice(0, 20), url: ok(j.url), page: ok(j.page),
+      note: String(j.note || '').replace(/[<>&"]/g, '').slice(0, 140), skip: d.skip || '' });
+  } catch (e) { if (force) throw e; }
+  finally { clearTimeout(tm); }
+  return updInfo();
+}
+function updHtml() {
+  const u = updInfo(); if (!u) return '';
+  const app = IS_APP;
+  return `<div class="updbox" role="status"><b>✨ มีเวอร์ชันใหม่ ${esc(u.ver)}${app && u.apk ? ` · แอป ${esc(u.apk)}` : ''}</b>
+    ${u.note ? `<small>${esc(u.note)}</small>` : ''}
+    <small>${app ? 'โหลดไฟล์ APK ใหม่แล้วติดตั้งทับได้เลย เซฟไม่หาย' : 'กดโหลดใหม่เพื่อเล่นเวอร์ชันล่าสุด'}</small>
+    <div class="row"><button class="btn" data-act="updget">${app ? 'โหลดแอปใหม่' : 'โหลดเกมใหม่'}</button><button class="btn ghost" data-act="updskip">ไว้ทีหลัง</button></div></div>`;
+}
+function updOpenLink() {
+  const u = updGet();
+  if (!IS_APP) { location.reload(); return; }
+  const url = u.url || u.page || 'https://github.com/sleeppiizz/Zompopzle';
+  location.href = url; // the app opens web links in the phone's browser
+}
+async function updManual() {
+  const foot = card.querySelector('.foot [data-act=updnow]'); if (foot) foot.textContent = 'กำลังเช็ก...';
+  let u = null, err = false;
+  try { u = await updCheck(true); } catch (e) { err = true; }
+  if (!modalOpen) return;
+  if (u) { const d = updGet(); d.skip = ''; updPut(d); showMenu(menuFirst); return; }
+  const f = card.querySelector('.foot [data-act=updnow]'); if (f) f.textContent = err ? 'ต่อเน็ตไม่ได้' : 'ล่าสุดแล้ว ✓';
+  if (!err) { const x = card.querySelector('.updbox'); if (x) x.remove(); }
+}
+card.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'updget') { e.stopImmediatePropagation(); SND.click(); updOpenLink(); }
+  else if (a === 'updskip') { e.stopImmediatePropagation(); SND.click(); const d = updGet(); d.skip = d.ver; updPut(d); const x = card.querySelector('.updbox'); if (x) x.remove(); }
+  else if (a === 'updnow') { e.stopImmediatePropagation(); SND.click(); updManual(); }
+});
 function showMenu(first) {
   if (MODE === 'adv') return advMenu(first);
   menuFirst = first;
@@ -2914,6 +3011,7 @@ function showMenu(first) {
   openModal(`
     ${logoHtml()}
     ${newbie ? '' : `<div class="mystat">${myStatHtml()}</div>`}
+    ${updHtml()}
     ${newbie ? `<div class="icons">${ICONS.map(s => `<img src="${s}" alt="">`).join('')}</div>${rulesHtml()}` : ''}
     <div class="btns">
       ${resume ? `<button class="btn" data-act="resume">เล่นต่อ</button><button class="btn ghost" data-act="restart">เริ่มด่าน ${level} ใหม่</button>`
@@ -2930,7 +3028,7 @@ function showMenu(first) {
     </div>
     ${save.unlocked > 1 ? `<div class="label">เลือกด่าน</div><div class="lvpick">${chipsHtml()}</div>` : ''}
     <div class="toggles">${togHtml('music', 'เพลง')}${togHtml('sfx', 'เสียงเอฟเฟกต์')}</div>
-    <div class="foot"><span>เวอร์ชัน ${VER}</span><button class="linkbtn" data-act="report">รายงานปัญหา${errList().length ? ` (${errList().length})` : ''}</button></div>
+    <div class="foot"><span>เวอร์ชัน ${VER}</span>${IS_APP || IS_PAGES ? '<button class="linkbtn" data-act="updnow">เช็กอัปเดต</button>' : ''}<button class="linkbtn" data-act="report">รายงานปัญหา${errList().length ? ` (${errList().length})` : ''}</button></div>
     <button class="xbtn" data-act="close" aria-label="ปิดเมนู">✕</button>
   `);
   if (!newbie) rankRefresh();
@@ -3254,11 +3352,21 @@ function advOb(n) {
 const heroHP = L => 100 + 12 * (L - 1);
 const heroAtk = L => Math.round((1 + .12 * (L - 1)) * 100) / 100; // damage per block cleared
 const advRecLv = f => 1 + Math.floor(f * .55);
+// 9.5: zombies hit harder in every new area (up to ×1.35); bosses hit every 2 moves (a bit softer each time);
+// each place has its own zombie trick: graveyard = bone shield, ice lake = freezes blocks, castle = rage below half HP
+const advZMul = rg => Math.min(1.35, 1 + .05 * rg);
+const ADV_HPK = 1.08; // zombies have a little more HP now that the hero has an ultimate move
+const ADV_TRAIT = ['', 'shield', 'frost', 'rage'];
+const TRAIT_INFO = {
+  shield: { ic: '🛡️', name: 'โล่กระดูก', short: 'ตีแล้วยกโล่', desc: b => `ทุกครั้งที่ตีเรา ซอมบี้จะยกโล่กระดูก การตีครั้งถัดไปของเราจะเบาลงครึ่งหนึ่ง แล้วโล่ก็แตก · ท่าไม้ตาย ⚡ ทะลุโล่ ตีเต็มแรง` },
+  frost: { ic: '❄', name: 'ลมหายใจน้ำแข็ง', short: 'ตีแล้วแช่แข็งบล็อก', desc: b => `ทุกครั้งที่ตีเรา ซอมบี้จะเป่าน้ำแข็งใส่กระดาน แช่แข็งบล็อก ${b ? 3 : 2} อัน จับเรียงกับสีเดียวกันเพื่อละลาย` },
+  rage: { ic: '😡', name: 'คลั่ง', short: 'คลั่งเมื่อเลือดเหลือครึ่ง', desc: b => `พอเลือดเหลือน้อยกว่าครึ่ง ซอมบี้จะคลั่ง ตีแรงขึ้น +${b ? 40 : 30}% · เก็บท่าไม้ตาย ⚡ ไว้ปิดเกมตอนท้ายได้` },
+};
 function advCfg(i) {
   const n = advNode(i), boss = n.t === 'B', R = advRecLv(n.f), M = 6.5 + .12 * n.f;
-  const zHp = Math.round(M * (boss ? 1.5 : 1) * 8 * heroAtk(R));
-  const zAtk = Math.round(.5 * heroHP(R) / (M / 3));
-  return { moves: 999, growth: 0, start: zHp, zAtk, every: 3, rec: R, ob: advOb(n) };
+  const zHp = Math.round(M * (boss ? 1.5 : 1) * 8 * heroAtk(R) * ADV_HPK);
+  const zAtk = Math.round(.5 * heroHP(R) / (M / 3) * advZMul(n.rg) * (boss ? .7 : 1));
+  return { moves: 999, growth: 0, start: zHp, zAtk, every: boss ? 2 : 3, rec: R, ob: advOb(n), trait: ADV_TRAIT[n.bi], boss };
 }
 function curCfg(n) { return MODE === 'adv' ? advCfg(n) : cfg(n); }
 function curBoss(n) { return MODE === 'adv' ? advNode(n).t === 'B' : isBoss(n); }
@@ -3289,10 +3397,15 @@ function ensureAdv() {
   if (!o(a.eq)) a.eq = { hat: '', eye: '', neck: '' };
   if (typeof a.eq.wpn !== 'string') a.eq.wpn = '';
   if (!a.items.includes('wood')) { a.items.push('wood'); if (!a.eq.wpn) a.eq.wpn = 'wood'; } // everyone starts with a wooden sword
+  if (typeof a.potGot !== 'number') a.potGot = 2; // 9.5: everyone starts with 2 potions
+  a.potGot = Math.max(0, Math.min(100000, a.potGot | 0)); a.potUsed = Math.max(0, Math.min(a.potGot, a.potUsed | 0));
+  if (!o(a.seenT)) a.seenT = {};
   a.hero = o(a.hero) ? cleanHero(a.hero) : null;
   return a;
 }
 function heroLook() { const a = ensureAdv(); return a.hero || cleanHero(null); }
+const POT_MAX = 5, POT_HEAL = .4, POT_PER_FIGHT = 2;
+const potions = () => { const a = ensureAdv(); return Math.max(0, a.potGot - a.potUsed); };
 const needXP = L => 60 + 40 * (L - 1);
 function advTotXP(lv, xp) { let t = xp | 0; for (let L = 1; L < (lv | 0); L++) t += needXP(L); return t; }
 function advBase(n) { return 20 + 8 * n.f; }
@@ -3517,8 +3630,10 @@ function duelSetup(n, restore) {
   const a = ensureAdv(), c = CFG, h = heroLook(), node = advNode(n), rs = restore && restore.duel && typeof restore.duel === 'object' ? restore.duel : null;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   mons = []; zoms = []; breakers = [];
-  duel = { max: heroHP(a.lv), atk: heroAtkNow(), zAtk: c.zAtk, every: c.every, cd: c.every, turn: 0, hp: heroHP(a.lv) };
-  if (rs) { duel.hp = clamp(rs.hp | 0, 1, duel.max); duel.cd = clamp(rs.cd | 0, 1, duel.every); duel.turn = Math.max(0, rs.turn | 0); }
+  duel = { max: heroHP(a.lv), atk: heroAtkNow(), zAtk: c.zAtk, every: c.every, cd: c.every, turn: 0, hp: heroHP(a.lv),
+    pow: 0, shield: 0, rage: false, pu: 0, trait: c.trait || '', big: !!c.boss };
+  if (rs) { duel.hp = clamp(rs.hp | 0, 1, duel.max); duel.cd = clamp(rs.cd | 0, 1, duel.every); duel.turn = Math.max(0, rs.turn | 0);
+    duel.pow = clamp(rs.pow | 0, 0, ULT_NEED); duel.shield = rs.sh ? 1 : 0; duel.pu = clamp(rs.pu | 0, 0, POT_PER_FIGHT); duel.rage = !!rs.rage; }
   const zMax = rs ? Math.max(1, rs.zMax | 0) : c.start, zHp = rs ? clamp(rs.zHp | 0, 1, zMax) : c.start;
   zombies = zHp;
   const big = node.t === 'B';
@@ -3534,7 +3649,23 @@ function duelHUD() {
   setCounts(duel.hp, boss ? Math.max(0, boss.hp) : 0);
   $('#waveTag').style.display = 'none';
   $('#noteLeft').textContent = `${heroLook().name} ตีบล็อกละ ${duel.atk}`;
-  $('#noteRight').textContent = `${boss && boss.crown ? 'บอส' : 'ซอมบี้'}ตี −${duel.zAtk} ทุก ${duel.every} ตา`;
+  const T = TRAIT_INFO[duel.trait];
+  $('#noteRight').textContent = `${T ? T.ic + ' ' : ''}${boss && boss.crown ? 'บอส' : 'ซอมบี้'}ตี −${zHit()} ทุก ${duel.every} ตา`;
+  advToolsHUD();
+}
+// ultimate: clearing blocks fills the gauge; when full, one tap = a big free hit that also breaks the bone shield
+const ULT_NEED = 35, ULT_BLOCKS = 15;
+const zHit = () => Math.round(duel.zAtk * (duel.rage ? (duel.big ? 1.4 : 1.3) : 1));
+function advToolsHUD() {
+  const box = $('#advTools'), on = MODE === 'adv' && !!duel && !!boss && phase === 'play';
+  box.classList.toggle('on', on); if (!on) return;
+  const u = $('#ultBtn'), ready = duel.pow >= ULT_NEED, n = potions();
+  u.classList.toggle('ready', ready); u.querySelector('.fill').style.width = Math.round(100 * Math.min(1, duel.pow / ULT_NEED)) + '%';
+  $('#ultLb').textContent = ready ? 'ท่าไม้ตาย!' : `${Math.min(duel.pow, ULT_NEED)}/${ULT_NEED}`;
+  u.setAttribute('aria-label', ready ? 'ท่าไม้ตาย พร้อมแล้ว' : `ท่าไม้ตาย สะสม ${Math.min(duel.pow, ULT_NEED)} จาก ${ULT_NEED} บล็อก`);
+  const p = $('#potBtn'); $('#potN').textContent = n;
+  p.disabled = !n || duel.pu >= POT_PER_FIGHT;
+  p.setAttribute('aria-label', `ยาเติมเลือด มี ${n} ขวด${duel.pu >= POT_PER_FIGHT ? ' ใช้ครบ 2 ขวดในรอบนี้แล้ว' : ''}`);
 }
 function dmgNum(x, y, txt, cls) {
   const d = document.createElement('div'); d.className = 'dmg ' + (cls || ''); d.textContent = txt;
@@ -3566,6 +3697,7 @@ function drawHeroBar() {
   const R = heroR(), w = Math.round(Math.max(70, R * 1.9)), x = Math.max(4, Math.min(W - w - 4, e.x * W - w / 2));
   let y = Math.max(4, e.y * H - R * 2.45 - 16);
   if (x < 84 && y < 58) y = 58;
+  if (y < 50 && x + w > W / 2 - 80 && x < W / 2 + 80) y = 50;
   if (!hbOn) { el.style.display = 'block'; hbOn = true; hbHp = -1; }
   el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; el.style.width = w + 'px';
   if (hbHp !== duel.hp) { hbHp = duel.hp; el.firstChild.style.width = (100 * Math.max(0, duel.hp / duel.max)) + '%'; el.lastChild.textContent = `${duel.hp}/${duel.max}`; }
@@ -3574,7 +3706,9 @@ async function duelTurn(mBefore) {
   for (let g = 0; pendingFly > 0 && g < 20; g++) await wait(80);
   const blocks = Math.max(0, monTotal() - mBefore), dmg = Math.max(1, Math.round(blocks * duel.atk));
   duel.turn++;
+  const was = duel.pow; duel.pow = Math.min(ULT_NEED, duel.pow + blocks);
   await heroAttack(dmg, blocks);
+  if (MODE === 'adv' && duel && was < ULT_NEED && duel.pow >= ULT_NEED && boss && boss.hp > 0) { toast('ท่าไม้ตายพร้อม! ⚡'); SND.charge(); }
   if (MODE !== 'adv' || !duel) return; // left the fight meanwhile
   if (boss && boss.hp <= 0) return duelEnd(true);
   duel.cd--;
@@ -3586,17 +3720,28 @@ async function duelTurn(mBefore) {
   if (!findMove(grid.map(row => row.slice()))) await shuffle();
   busy = false; scheduleHint(); saveRun();
 }
-async function heroAttack(dmg, blocks) {
+async function heroAttack(dmg, blocks, ult) {
   if (!boss || !hero) return;
   const now = performance.now(), Rz = bossR(entR()), Rh = heroR();
   boss.busy = true;
-  hero.fight = true; hero.fightAt = now; hero.tx = Math.max(.3, boss.x - (Rz * .55 + Rh * .75) / W); hero.spd = .16;
-  if (blocks >= 14) toast(blocks >= 22 ? 'โจมตีสุดแรง!' : 'โจมตีแรง!');
-  await wait(FIGHT_T);
-  boss.hp = Math.max(0, boss.hp - dmg); zombies = boss.hp; boss.hitAt = performance.now();
-  SND.clash(); hitFx(boss.x * W - Rz * .45, boss.y * H - Rz * .35, Rh * .6, blocks >= 10);
-  dmgNum(boss.x * W, boss.y * H - Rz * .95, '−' + dmg, 'z');
-  if (blocks >= 14 && !reduce) { shakeUntil = performance.now() + 260; shakeAmp = 4; }
+  hero.fight = true; hero.fightAt = now; hero.tx = Math.max(.3, boss.x - (Rz * .55 + Rh * .75) / W); hero.spd = ult ? .22 : .16;
+  if (ult) { hero.jump = now + 700; toast('ท่าไม้ตาย! ⚡'); SND.charge(); }
+  else if (blocks >= 14) toast(blocks >= 22 ? 'โจมตีสุดแรง!' : 'โจมตีแรง!');
+  await wait(ult ? FIGHT_T + 260 : FIGHT_T);
+  let hit = dmg, soak = 0;
+  if (duel && duel.shield > 0) {
+    if (ult) { soak = duel.shield; duel.shield = 0; }
+    else { soak = Math.floor(dmg / 2); duel.shield = 0; hit = dmg - soak; }
+  }
+  boss.hp = Math.max(0, boss.hp - hit); zombies = boss.hp; boss.hitAt = performance.now();
+  SND.clash(); hitFx(boss.x * W - Rz * .45, boss.y * H - Rz * .35, Rh * (ult ? .9 : .6), ult || blocks >= 10);
+  if (ult) hitFx(boss.x * W - Rz * .2, boss.y * H - Rz * .7, Rh * .7, true);
+  if (hit || !soak) dmgNum(boss.x * W, boss.y * H - Rz * .95, '−' + hit, 'z');
+  if (soak) dmgNum(boss.x * W + Rz * .55, boss.y * H - Rz * (hit ? .45 : .95), ult ? '🛡️ แตก!' : `🛡️ −${soak}`, 's');
+  if (duel && duel.trait === 'rage' && !duel.rage && boss.hp > 0 && boss.hp < boss.max * .5) {
+    duel.rage = true; boss.jump = performance.now() + 600; setTimeout(() => { if (duel && duel.rage) toast(`${boss && boss.crown ? 'บอส' : 'ซอมบี้'}คลั่งแล้ว! 😡`); }, 420);
+  }
+  if ((ult || blocks >= 14) && !reduce) { shakeUntil = performance.now() + (ult ? 380 : 260); shakeAmp = ult ? 6 : 4; }
   updateHUD();
   await wait(240);
   hero.fight = false; hero.tx = .28; hero.spd = .07; boss.busy = false;
@@ -3609,17 +3754,57 @@ async function zombieAttack() {
   toast(boss.crown ? 'บอสโจมตี!' : 'ซอมบี้โจมตี!'); SND.zombie();
   boss.tx = Math.min(.7, hero.x + (Rh * .7 + Rz * .5) / W); boss.spd = .1;
   await wait(520);
-  duel.hp = Math.max(0, duel.hp - duel.zAtk); hero.hurtAt = performance.now(); hero.x -= .035;
+  const hit = zHit();
+  duel.hp = Math.max(0, duel.hp - hit); hero.hurtAt = performance.now(); hero.x -= .035;
   SND.clash(); hitFx(hero.x * W + Rh * .4, hero.y * H - Rh * .3, Rh * .6, true);
-  dmgNum(hero.x * W, hero.y * H - Rh * 1.1, '−' + duel.zAtk, 'h');
+  dmgNum(hero.x * W, hero.y * H - Rh * 1.1, '−' + hit, 'h');
   if (!reduce) { shakeUntil = performance.now() + 240; shakeAmp = 4; }
   updateHUD();
   await wait(300);
   boss.tx = .76; boss.spd = .05; boss.busy = false;
+  if (duel.hp > 0 && duel.trait === 'shield') {
+    duel.shield = 1;
+    toast('ยกโล่กระดูก! 🛡️'); SND.select(); updateHUD();
+  } else if (duel.hp > 0 && duel.trait === 'frost') await frostBoard(duel.big ? 3 : 2);
   await wait(420);
 }
+// ice-lake zombies freeze a few plain blocks (never more than 10 frozen at once)
+async function frostBoard(n) {
+  let ice = 0; const pool = [];
+  for (const row of grid) for (const t of row) { if (!t) continue; if (t.ob === 'ice') ice++; else if (!t.ob && !t.sp && t.k !== STONE) pool.push(t); }
+  n = Math.min(n, 10 - ice, pool.length); if (n <= 0) return;
+  toast('ลมหายใจน้ำแข็ง! ❄');
+  for (let i = 0; i < n; i++) {
+    const t = pool.splice(rnd(pool.length), 1)[0]; t.ob = 'ice'; setLook(t);
+    t.el.classList.remove('fresh'); void t.el.offsetWidth; t.el.classList.add('fresh');
+  }
+  SND.sparkle(); await wait(380);
+}
+// ultimate move: free (does not count as a move), breaks the bone shield
+async function ultAttack() {
+  if (MODE !== 'adv' || !duel || !boss || !hero || busy || phase !== 'play' || modalOpen || duel.pow < ULT_NEED || boss.hp <= 0) return;
+  busy = true; clearHint(); setSel(null);
+  duel.pow = 0; updateHUD();
+  await heroAttack(Math.max(1, Math.round(ULT_BLOCKS * duel.atk)), ULT_BLOCKS, true);
+  if (MODE !== 'adv' || !duel) return;
+  if (boss && boss.hp <= 0) return duelEnd(true);
+  updateHUD(); busy = false; scheduleHint(); saveRun();
+}
+// potion: +40% HP, free, at most 2 per fight
+function usePotion() {
+  if (MODE !== 'adv' || !duel || !hero || busy || phase !== 'play' || modalOpen) return;
+  const a = ensureAdv();
+  if (!potions()) { toast('ยาหมดแล้ว'); SND.nope(); return; }
+  if (duel.pu >= POT_PER_FIGHT) { toast('ใช้ยาได้รอบละ 2 ขวด'); SND.nope(); return; }
+  if (duel.hp >= duel.max) { toast('เลือดยังเต็มอยู่'); SND.nope(); return; }
+  const heal = Math.min(duel.max - duel.hp, Math.round(duel.max * POT_HEAL));
+  a.potUsed++; duel.pu++; duel.hp += heal; persist();
+  const Rh = heroR(); hero.jump = performance.now() + 600;
+  dmgNum(hero.x * W, hero.y * H - Rh * 1.1, '+' + heal, 'p'); SND.sparkle();
+  updateHUD(); saveRun(); scheduleHint();
+}
 async function duelEnd(win) {
-  phase = 'over';
+  phase = 'over'; $('#advTools').classList.remove('on');
   try { localStorage.removeItem(RUNKEY); } catch (e) {}
   const now = performance.now();
   if (win) { bossDie(); hero.jump = now + 1500; hero.tx = .4; await wait(700); toast(XMAS ? 'ชนะ! 🎄' : 'ชนะ!'); SND.win(); }
@@ -3651,7 +3836,7 @@ function amRefreshTeam() {
   $('#amTeamImg').src = myThumb(64);
   $('#amLv').textContent = `${heroLook().name} · Lv ${a.lv}`;
   $('#amXp').style.width = Math.round(100 * a.xp / needXP(a.lv)) + '%';
-  $('#amXpTxt').textContent = `${a.xp}/${needXP(a.lv)} XP · ❤ ${heroHP(a.lv)} · ⚔ ×${heroAtkNow()}`;
+  $('#amXpTxt').textContent = `${a.xp}/${needXP(a.lv)} XP · ❤ ${heroHP(a.lv)} · ⚔ ×${heroAtkNow()} · 🧪 ${potions()}`;
   const m = amEl.querySelector('.amMark img'); if (m) m.src = myThumb(96);
   $('#amDressImg').src = myThumb(48);
 }
@@ -3730,21 +3915,23 @@ function advInfo(i) {
     <div class="vs"><div><img src="${myThumb(72)}" alt=""><b>❤ ${heroHP(a.lv)}</b><small>${esc(heroLook().name)} Lv ${a.lv}<br>ตีบล็อกละ ${heroAtkNow()}</small></div>
       <span class="vsx">VS</span>
       <div><span class="zic">${boss ? '💀' : '🧟'}</span><b>❤ ${c.start}</b><small>${boss ? 'บอส' : 'ซอมบี้'}<br>ตี −${c.zAtk} ทุก ${c.every} ตา</small></div></div>
-    <p>${c.ob ? `${OB_INFO[c.ob.type].short} · ` : ''}แนะนำ Lv ${c.rec} ${a.lv >= c.rec ? '<span class="ok">✓ พร้อมแล้ว</span>' : '<span class="warn2">(เล่นจุดเก่าเก็บเลเวลก่อนก็ได้)</span>'}</p>
-    <p class="amRew">รางวัล: XP +${xp}${st ? ' (เล่นซ้ำ)' : ' ขึ้นไป'} · ${boss && !st ? 'ดรอปของแต่งแน่นอน' : `ลุ้นของแต่งตก ${st ? 12 : 35}%`}</p>
+    ${c.trait ? `<div class="trait"><i>${TRAIT_INFO[c.trait].ic}</i><div><b>${TRAIT_INFO[c.trait].name}</b><small>${TRAIT_INFO[c.trait].desc(boss)}</small></div></div>` : ''}
+    <p>${c.ob ? `${OB_INFO[c.ob.type].short} · ` : ''}🧪 ${potions()} · แนะนำ Lv ${c.rec} ${a.lv >= c.rec ? '<span class="ok">✓ พร้อมแล้ว</span>' : '<span class="warn2">(เล่นจุดเก่าเก็บเลเวลก่อนก็ได้)</span>'}</p>
+    <p class="amRew">รางวัล: XP +${xp}${st ? ' (เล่นซ้ำ)' : ' ขึ้นไป'} · ${boss && !st ? 'ดรอปของแต่ง + ยา 🧪 แน่นอน' : `ลุ้นของแต่งตก ${st ? 12 : 35}% · ยา ${st ? 12 : 30}%`}</p>
     <div class="btns"><button class="btn" data-act="advgo" data-node="${i}">สู้เลย!</button></div>
     <button class="xbtn" data-act="advx" aria-label="ปิด">✕</button>`);
 }
 function advResult(win) {
   const a = ensureAdv(), i = level, n = advNode(i), prev = a.stars[i] | 0, first = !prev, base = advBase(n), boss = n.t === 'B';
   const hp = duel ? duel.hp : 0, max = duel ? duel.max : 1, turns = duel ? duel.turn : 0, zLeft = Math.max(0, zombies);
-  let stars = 0, gain, g = null;
+  let stars = 0, gain, g = null, pot = 0;
   if (win) {
     const q = hp / max; stars = q >= .6 ? 3 : q >= .3 ? 2 : 1;
     gain = first ? base + 10 * stars : Math.round(base * .4) + 10 * Math.max(0, stars - prev);
     a.stars[i] = Math.max(prev, stars);
     if (Math.random() < (boss && first ? 1 : first ? .35 : .12)) g = advGiveItem();
     if (boss && first && !g) gain += 60;
+    if (potions() < POT_MAX && (boss && first || Math.random() < (first ? .3 : .12))) { a.potGot++; pot = 1; }
   } else gain = Math.round(base * .2);
   const walk = win && i === a.at; if (walk) a.at++;
   advNextWalk = walk ? i : -1;
@@ -3756,9 +3943,10 @@ function advResult(win) {
     <div class="score"><div><b style="color:#ffd1e6">${hp}/${max}</b><small>เลือด ${esc(heroLook().name)}</small></div>
       <div><b style="color:#cfe0b4">${win ? turns : zLeft}</b><small>${win ? 'ใช้ไป (ตา)' : `เลือด${boss ? 'บอส' : 'ซอมบี้'}ที่เหลือ`}</small></div></div>
     ${g ? rewardHtml(g) : ''}
+    ${pot ? `<div class="potrow">🧪 ได้ยาเติมเลือด +1 · มี ${potions()} ขวด</div>` : ''}
     ${xpHtml(gain, lv0)}
     ${win ? (stars < 3 ? '<p style="font-size:13px;color:var(--mute);text-align:center">3 ดาว ต้องเหลือเลือดอย่างน้อย 60%</p>' : '')
-          : '<p>ได้ XP ปลอบใจ · ลองทำไอเทมพิเศษตีแรง ๆ หรือกลับไปเล่นจุดเก่าเก็บเลเวลก่อนก็ได้</p>'}
+          : `<p>ได้ XP ปลอบใจ · ลองเก็บท่าไม้ตาย ⚡ ไว้ใช้ตอนท้าย${potions() ? ` ใช้ยา 🧪 (มี ${potions()})` : ''} หรือกลับไปเล่นจุดเก่าเก็บเลเวลก่อนก็ได้</p>`}
     <div class="btns">
       ${win ? `<button class="btn" data-act="advmap">${walk ? 'เดินทางต่อ ▸' : 'กลับแผนที่'}</button><button class="btn ghost" data-act="advretry">เล่นจุดนี้อีกครั้ง</button>`
             : `<button class="btn" data-act="advretry">ลองอีกครั้ง</button><button class="btn ghost" data-act="advmap">กลับแผนที่</button>`}
@@ -3874,6 +4062,10 @@ function advMerge(r) {
   if (Array.isArray(r.items)) for (const id of r.items) if (ACC_BY[id] && !a.items.includes(id)) { a.items.push(id); ch = true; }
   if (!a.hero && r.hero && typeof r.hero === 'object') { a.hero = cleanHero(r.hero); ch = true; }
   if (r.seen && !a.seen) { a.seen = 1; ch = true; }
+  if ((r.potGot | 0) > a.potGot && (r.potGot | 0) <= 100000) { a.potGot = r.potGot | 0; ch = true; }
+  if ((r.potUsed | 0) > a.potUsed) { a.potUsed = Math.min(a.potGot, r.potUsed | 0); ch = true; }
+  if (r.seenT && typeof r.seenT === 'object') for (const k in TRAIT_INFO) if (r.seenT[k] && !a.seenT[k]) { a.seenT[k] = 1; ch = true; }
+  if (r.seenUlt && !a.seenUlt) { a.seenUlt = 1; ch = true; }
   return ch;
 }
 amEl.addEventListener('click', e => {
@@ -3896,7 +4088,7 @@ card.addEventListener('click', e => {
   if (!act || !act.startsWith('adv')) return;
   e.stopImmediatePropagation(); SND.unlock(); SND.click();
   if (act === 'adv') advOpen(-1);
-  else if (act === 'advx') { closeModal(); if (advIsOpen) amRefreshTeam(); if (phase === 'play' && MODE === 'adv') setTimeout(obIntro, 300); }
+  else if (act === 'advx') { closeModal(); if (advIsOpen) amRefreshTeam(); if (phase === 'play' && MODE === 'adv') setTimeout(advIntroChain, 300); }
   else if (act === 'advgo') advGo(+b.dataset.node);
   else if (act === 'advmap') { const w = advNextWalk; advNextWalk = -1; advOpen(w); }
   else if (act === 'advretry') { closeModal(); advHide(); MODE = 'adv'; setupLevel(level); }
@@ -3915,13 +4107,46 @@ card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id ===
 function duelIntro() {
   const a = ensureAdv();
   if (a.seenDuel) return false;
-  a.seenDuel = 1; persist();
+  a.seenDuel = 1; a.seenUlt = 1; persist();
   openModal(`<h2 style="color:var(--gold)">สู้ตัวต่อตัว!</h2>
     <p>ต่อบล็อกให้แตก ${esc(heroLook().name)} จะวิ่งไปตีซอมบี้ทันที แตก 1 บล็อก = ตี ${duel.atk} · ไอเทมพิเศษกับคอมโบ = ตีแรงมาก</p>
     <p>ตัวเลขมุมซ้ายบนคือ "ตาก่อนโดนตี" ครบแล้วซอมบี้ตีกลับ −${duel.zAtk} · เลือดใครหมดก่อนแพ้ · ไม่จำกัดตา</p>
+    <p>⚡ แตกบล็อกครบ ${ULT_NEED} อัน กดปุ่มด้านบนปล่อยท่าไม้ตายได้ฟรี · 🧪 ยาเติมเลือด +40% ใช้ได้รอบละ 2 ขวด ไม่เสียตา</p>
     <div class="btns"><button class="btn" data-act="advx">ลุย!</button></div>`);
   return true;
 }
+
+function ultIntro() {
+  const a = ensureAdv();
+  if (a.seenUlt) return false;
+  a.seenUlt = 1; persist();
+  openModal(`<h2 style="color:var(--gold)">ของใหม่ในโหมดผจญภัย!</h2>
+    <div class="trait"><i>⚡</i><div><b>ท่าไม้ตาย</b><small>แตกบล็อกครบ ${ULT_NEED} อัน ปุ่มด้านบนสนามจะเรืองแสง กดแล้วตีแรงพิเศษทันที ไม่เสียตา และทะลุโล่ได้</small></div></div>
+    <div class="trait"><i>🧪</i><div><b>ยาเติมเลือด · มี ${potions()} ขวด</b><small>เติมเลือด 40% ไม่เสียตา ใช้ได้รอบละ 2 ขวด ได้เพิ่มจากการชนะซอมบี้ (บอสให้แน่นอน)</small></div></div>
+    <p style="color:var(--mute);font-size:13px">ซอมบี้แต่ละพื้นที่มีลูกเล่นของตัวเองแล้ว และพื้นที่หลัง ๆ ตีแรงขึ้น บอสตีทุก 2 ตา</p>
+    <div class="btns"><button class="btn" data-act="advx">ลุย!</button></div>`);
+  return true;
+}
+function traitIntro() {
+  const a = ensureAdv(), k = duel && duel.trait, T = TRAIT_INFO[k];
+  if (!T || a.seenT[k]) return false;
+  a.seenT[k] = 1; persist();
+  openModal(`<h2 style="color:var(--gold)">${T.ic} ซอมบี้ที่นี่มี${T.name}!</h2>
+    <p>${T.desc(duel.big)}</p>
+    <div class="btns"><button class="btn" data-act="advx">เข้าใจแล้ว</button></div>`);
+  return true;
+}
+// one intro window at a time; closing it (advx) shows the next one
+function advIntroChain() {
+  if (phase !== 'play' || modalOpen || MODE !== 'adv') return;
+  if (duelIntro() || ultIntro() || traitIntro()) return;
+  if (boss && boss.crown && !advBossToasted) { advBossToasted = true; toast('บอส!'); }
+  obIntro();
+}
+let advBossToasted = false;
+$('#ultBtn').addEventListener('click', () => { SND.unlock(); ultAttackS(); });
+$('#potBtn').addEventListener('click', () => { SND.unlock(); usePotion(); });
+const ultAttackS = safely(ultAttack);
 
 // sync on launch and whenever the game comes back to the screen (at most once a minute)
 let syLastAuto = 0;
@@ -4011,7 +4236,7 @@ tilesEl.addEventListener('pointercancel', () => { drag = null; });
 
 /* ---------- boot ---------- */
 function snapshot() {
-  return { mode: MODE, duel: MODE === 'adv' && duel && boss ? { hp: duel.hp, cd: duel.cd, turn: duel.turn, zHp: boss.hp, zMax: boss.max } : null, level, movesLeft, mon, zombies, wave, zIn, fought, phase: phase === 'play' && !busy ? 'play' : 'menu', grid: phase === 'play' && !busy ? grid.map(row => row.map(t => [t.k, t.sp || 0, t.ob || 0, t.tm || 0])) : null };
+  return { mode: MODE, duel: MODE === 'adv' && duel && boss ? { hp: duel.hp, cd: duel.cd, turn: duel.turn, zHp: boss.hp, zMax: boss.max, pow: duel.pow, sh: duel.shield, pu: duel.pu, rage: duel.rage } : null, level, movesLeft, mon, zombies, wave, zIn, fought, phase: phase === 'play' && !busy ? 'play' : 'menu', grid: phase === 'play' && !busy ? grid.map(row => row.map(t => [t.k, t.sp || 0, t.ob || 0, t.tm || 0])) : null };
 }
 // the level in progress is kept in localStorage so a phone that kills the app (or the Back button) doesn't lose it
 const RUNKEY = 'mvz-run';
@@ -4074,6 +4299,7 @@ function start(data) {
   else { MODE = 'classic'; setupLevel(Math.max(1, save.unlocked)); showMenu(true); }
   window.claude?.hot?.snapshot?.(snapshot);
   setTimeout(syAuto, 800);
+  setTimeout(() => { updCheck(false).then(u => { if (u && modalOpen && MODE !== 'adv' && card.querySelector('.foot') && !card.querySelector('.updbox') && card.querySelector('[data-act=close]')) showMenu(menuFirst); }).catch(() => {}); }, 1500);
 }
 window.addEventListener('resize', layout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
